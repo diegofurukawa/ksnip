@@ -6,7 +6,7 @@ Ferramenta de captura de tela com anotações, feita em Qt. Esta é uma versão 
 Este repositório não é o projeto oficial. Os pacotes e as lojas do ksnip oficial (Snap, Flatpak, AUR, Releases)
 **não** contêm as mudanças descritas aqui.
 
-![ksnip](https://i.imgur.com/0oP6i1H.png "ksnip com anotações")
+![Editor do ksnip no tema escuro, com três abas e anotações sobre uma imagem](docs/ksnip.png)
 
 ## O que muda em relação ao original
 
