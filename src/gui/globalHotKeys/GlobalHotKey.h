@@ -32,6 +32,7 @@ class GlobalHotKey : public QObject
 public:
     explicit GlobalHotKey(QCoreApplication *app, const QKeySequence &keySequence, const QSharedPointer<IPlatformChecker> &platformChecker);
     ~GlobalHotKey() override;
+	bool isRegistered() const;
 
 signals:
     void pressed() const;
@@ -39,6 +40,7 @@ signals:
 private:
 	QCoreApplication *mApp;
 	NativeKeyEventFilter *mKeyEventFilter;
+	bool mIsRegistered;
 };
 
 #endif //KSNIP_GLOBALHOTKEY_H

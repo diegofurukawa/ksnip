@@ -38,6 +38,7 @@ public:
 	explicit TrayIcon(const QSharedPointer<IConfig> &config, const QSharedPointer<IIconLoader> &iconLoader, QObject *parent);
 	~TrayIcon() override;
 	void setCaptureActions(const QList<QAction*> &captureActions);
+	void setRepeatLastCaptureAction(QAction *action);
 	void setOpenAction(QAction *action);
 	void setSaveAction(QAction *action);
 	void setPasteAction(QAction *action);
@@ -57,6 +58,7 @@ private:
 	QSharedPointer<IConfig> mConfig;
 	QMenu mMenu;
 	QList<QAction*> mCaptureActions;
+	QAction *mRepeatLastCaptureAction;
 	QAction *mOpenAction;
 	QAction *mSaveAction;
 	QAction *mPasteAction;

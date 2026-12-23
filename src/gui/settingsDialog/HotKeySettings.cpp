@@ -19,6 +19,8 @@
 
 #include "HotKeySettings.h"
 
+#include "src/gui/actions/Action.h"
+
 HotKeySettings::HotKeySettings(const QList<CaptureModes> &captureModes, const QSharedPointer<IPlatformChecker> &platformChecker, const QSharedPointer<IConfig> &config) :
 	mConfig(config),
 	mPlatformChecker(platformChecker),
@@ -31,6 +33,8 @@ HotKeySettings::HotKeySettings(const QList<CaptureModes> &captureModes, const QS
 	mActiveWindowLabel(new QLabel(this)),
 	mWindowUnderCursorLabel(new QLabel(this)),
 	mPortalLabel(new QLabel(this)),
+	mRepeatLastCaptureLabel(new QLabel(this)),
+	mDuplicatesLabel(new QLabel(this)),
 	mRectAreaClearPushButton(new QPushButton(this)),
 	mLastRectAreaClearPushButton(new QPushButton(this)),
 	mFullScreenClearPushButton(new QPushButton(this)),
@@ -38,6 +42,9 @@ HotKeySettings::HotKeySettings(const QList<CaptureModes> &captureModes, const QS
 	mActiveWindowClearPushButton(new QPushButton(this)),
 	mWindowUnderCursorClearPushButton(new QPushButton(this)),
 	mPortalClearPushButton(new QPushButton(this)),
+	mRepeatLastCaptureClearPushButton(new QPushButton(this)),
+	mFastStoneProfilePushButton(new QPushButton(this)),
+	mKsnipDefaultsPushButton(new QPushButton(this)),
 	mLayout(new QGridLayout(this))
 {
 	Q_ASSERT(mConfig != nullptr);
@@ -56,6 +63,8 @@ HotKeySettings::~HotKeySettings()
 	delete mActiveWindowLabel;
 	delete mWindowUnderCursorLabel;
 	delete mPortalLabel;
+	delete mRepeatLastCaptureLabel;
+	delete mDuplicatesLabel;
 	delete mRectAreaKeySequenceLineEdit;
 	delete mLastRectAreaKeySequenceLineEdit;
 	delete mFullScreenKeySequenceLineEdit;
@@ -63,6 +72,7 @@ HotKeySettings::~HotKeySettings()
 	delete mActiveWindowKeySequenceLineEdit;
 	delete mWindowUnderCursorKeySequenceLineEdit;
 	delete mPortalKeySequenceLineEdit;
+	delete mRepeatLastCaptureKeySequenceLineEdit;
 	delete mRectAreaClearPushButton;
 	delete mLastRectAreaClearPushButton;
 	delete mFullScreenClearPushButton;
@@ -70,6 +80,9 @@ HotKeySettings::~HotKeySettings()
 	delete mActiveWindowClearPushButton;
 	delete mWindowUnderCursorClearPushButton;
 	delete mPortalClearPushButton;
+	delete mRepeatLastCaptureClearPushButton;
+	delete mFastStoneProfilePushButton;
+	delete mKsnipDefaultsPushButton;
 	delete mLayout;
 }
 
@@ -83,6 +96,7 @@ void HotKeySettings::saveSettings()
 	mConfig->setActiveWindowHotKey(mActiveWindowKeySequenceLineEdit->value());
 	mConfig->setWindowUnderCursorHotKey(mWindowUnderCursorKeySequenceLineEdit->value());
 	mConfig->setPortalHotKey(mPortalKeySequenceLineEdit->value());
+	mConfig->setRepeatLastCaptureHotKey(mRepeatLastCaptureKeySequenceLineEdit->value());
 }
 
 void HotKeySettings::initGui()
@@ -95,6 +109,11 @@ void HotKeySettings::initGui()
 	mActiveWindowKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
 	mWindowUnderCursorKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
 	mPortalKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
+	mRepeatLastCaptureKeySequenceLineEdit = new KeySequenceLineEdit(this, allowedKeys, mPlatformChecker);
+
+	for (auto lineEdit : keySequenceLineEdits()) {
+		connect(lineEdit, &KeySequenceLineEdit::textChanged, this, &HotKeySettings::updateDuplicatesWarning);
+	}
 
 	mEnableGlobalHotKeysCheckBox->setText(tr("Enable Global HotKeys"));
 	mEnableGlobalHotKeysCheckBox->setToolTip(tr("HotKeys are currently supported only for Windows and X11.\n"
@@ -108,6 +127,19 @@ void HotKeySettings::initGui()
 	mActiveWindowLabel->setText(tr("Capture active Window") + QLatin1String(":"));
 	mWindowUnderCursorLabel->setText(tr("Capture Window under Cursor") + QLatin1String(":"));
 	mPortalLabel->setText(tr("Capture using Portal") + QLatin1String(":"));
+
+	mRepeatLastCaptureLabel->setText(tr("Repeat last Capture") + QLatin1String(":"));
+
+	mFastStoneProfilePushButton->setText(tr("FastStone Profile"));
+	mFastStoneProfilePushButton->setToolTip(tr("Use Print Screen based HotKeys, like FastStone Capture.\n"
+											  "Your desktop might already be using some of them, in that case\n"
+											  "they need to be disabled in the system keyboard settings first."));
+	connect(mFastStoneProfilePushButton, &QPushButton::clicked, [this]() { applyProfile(HotKeyProfiles::fastStone()); });
+
+	mKsnipDefaultsPushButton->setText(tr("ksnip Defaults"));
+	connect(mKsnipDefaultsPushButton, &QPushButton::clicked, [this]() { applyProfile(HotKeyProfiles::ksnipDefaults()); });
+
+	mDuplicatesLabel->setWordWrap(true);
 
 	auto clearText = tr("Clear");
 	mRectAreaClearPushButton->setText(clearText);
@@ -130,6 +162,9 @@ void HotKeySettings::initGui()
 
     mPortalClearPushButton->setText(clearText);
     connect(mPortalClearPushButton, &QPushButton::clicked, mPortalKeySequenceLineEdit, &KeySequenceLineEdit::clear);
+
+	mRepeatLastCaptureClearPushButton->setText(clearText);
+	connect(mRepeatLastCaptureClearPushButton, &QPushButton::clicked, mRepeatLastCaptureKeySequenceLineEdit, &KeySequenceLineEdit::clear);
 
 	mLayout->setAlignment(Qt::AlignTop);
 	mLayout->setColumnStretch(1, 1);
@@ -163,6 +198,18 @@ void HotKeySettings::initGui()
     mLayout->addWidget(mPortalKeySequenceLineEdit, 7, 1, 1, 1);
     mLayout->addWidget(mPortalClearPushButton, 7, 2, 1, 1);
 
+	mLayout->addWidget(mRepeatLastCaptureLabel, 8, 0, 1, 1);
+	mLayout->addWidget(mRepeatLastCaptureKeySequenceLineEdit, 8, 1, 1, 1);
+	mLayout->addWidget(mRepeatLastCaptureClearPushButton, 8, 2, 1, 1);
+
+	auto profilesLayout = new QHBoxLayout;
+	profilesLayout->addWidget(mFastStoneProfilePushButton);
+	profilesLayout->addWidget(mKsnipDefaultsPushButton);
+	profilesLayout->addStretch();
+	mLayout->addLayout(profilesLayout, 9, 0, 1, 3);
+
+	mLayout->addWidget(mDuplicatesLabel, 10, 0, 1, 3);
+
 	setTitle(tr("Global HotKeys"));
 	setLayout(mLayout);
 }
@@ -178,7 +225,57 @@ void HotKeySettings::loadConfig()
 	mActiveWindowKeySequenceLineEdit->setValue(mConfig->activeWindowHotKey());
 	mWindowUnderCursorKeySequenceLineEdit->setValue(mConfig->windowUnderCursorHotKey());
 	mPortalKeySequenceLineEdit->setValue(mConfig->portalHotKey());
+	mRepeatLastCaptureKeySequenceLineEdit->setValue(mConfig->repeatLastCaptureHotKey());
 	globalHotKeysStateChanged();
+}
+
+void HotKeySettings::applyProfile(const HotKeyProfile &profile)
+{
+	mRectAreaKeySequenceLineEdit->setValue(profile.rectArea);
+	mLastRectAreaKeySequenceLineEdit->setValue(profile.lastRectArea);
+	mFullScreenKeySequenceLineEdit->setValue(profile.fullScreen);
+	mCurrentScreenKeySequenceLineEdit->setValue(profile.currentScreen);
+	mActiveWindowKeySequenceLineEdit->setValue(profile.activeWindow);
+	mWindowUnderCursorKeySequenceLineEdit->setValue(profile.windowUnderCursor);
+	mPortalKeySequenceLineEdit->setValue(profile.portal);
+	mRepeatLastCaptureKeySequenceLineEdit->setValue(profile.repeatLastCapture);
+}
+
+QList<KeySequenceLineEdit*> HotKeySettings::keySequenceLineEdits() const
+{
+	return {
+		mRectAreaKeySequenceLineEdit,
+		mLastRectAreaKeySequenceLineEdit,
+		mFullScreenKeySequenceLineEdit,
+		mCurrentScreenKeySequenceLineEdit,
+		mActiveWindowKeySequenceLineEdit,
+		mWindowUnderCursorKeySequenceLineEdit,
+		mPortalKeySequenceLineEdit,
+		mRepeatLastCaptureKeySequenceLineEdit
+	};
+}
+
+void HotKeySettings::updateDuplicatesWarning()
+{
+	QList<QKeySequence> keySequences;
+	for (auto lineEdit : keySequenceLineEdits()) {
+		if (lineEdit->isEnabled()) {
+			keySequences.append(lineEdit->value());
+		}
+	}
+
+	for (const auto &action : mConfig->actions()) {
+		if (action.isGlobalShortcut()) {
+			keySequences.append(action.shortcut());
+		}
+	}
+
+	QStringList names;
+	for (const auto &keySequence : HotKeyProfiles::findDuplicates(keySequences)) {
+		names.append(keySequence.toString(QKeySequence::NativeText));
+	}
+
+	mDuplicatesLabel->setText(names.isEmpty() ? QString() : tr("HotKeys assigned more than once: %1").arg(names.join(QLatin1String(", "))));
 }
 
 void HotKeySettings::globalHotKeysStateChanged()
@@ -219,4 +316,13 @@ void HotKeySettings::globalHotKeysStateChanged()
     mPortalLabel->setEnabled(hotKeysEnabled && isPortalSupported);
     mPortalKeySequenceLineEdit->setEnabled(hotKeysEnabled && isPortalSupported);
     mPortalClearPushButton->setEnabled(hotKeysEnabled && isPortalSupported);
+
+	mRepeatLastCaptureLabel->setEnabled(hotKeysEnabled);
+	mRepeatLastCaptureKeySequenceLineEdit->setEnabled(hotKeysEnabled);
+	mRepeatLastCaptureClearPushButton->setEnabled(hotKeysEnabled);
+
+	mFastStoneProfilePushButton->setEnabled(hotKeysEnabled);
+	mKsnipDefaultsPushButton->setEnabled(hotKeysEnabled);
+
+	updateDuplicatesWarning();
 }

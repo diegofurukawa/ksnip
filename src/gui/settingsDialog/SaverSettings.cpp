@@ -63,7 +63,8 @@ void SaverSettings::initGui()
 	mSaveLocationLineEdit->setToolTip(tr("Supported Formats are JPG, PNG and BMP. If no format provided, PNG will be used as default.\n"
 											 "Filename can contain following wildcards:\n"
 											 "- $Y, $M, $D for date, $h, $m, $s for time, or $T for time in hhmmss format.\n"
-											 "- Multiple consecutive # for counter. #### will result in 0001, next capture would be 0002."));
+											 "- Multiple consecutive # for counter. #### will result in 0001, next capture would be 0002.")
+									  + QLatin1String("\n") + tr("- @ for a random character, @@@@ will result in e.g. x7Kq. Together with # the counter always starts at 1."));
 
 	mBrowseButton->setText(tr("Browse"));
 	connect(mBrowseButton, &QPushButton::clicked, this, &SaverSettings::chooseSaveDirectory);

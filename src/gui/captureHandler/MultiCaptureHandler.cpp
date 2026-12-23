@@ -56,6 +56,8 @@ MultiCaptureHandler::MultiCaptureHandler(
 	mCopyPathToClipboardContextMenuAction(new TabContextMenuAction(this)),
 	mCopyToClipboardContextMenuAction(new TabContextMenuAction(this)),
 	mDeleteImageContextMenuAction(new TabContextMenuAction(this)),
+	mDuplicateContextMenuAction(new TabContextMenuAction(this)),
+	mCloseSavedContextMenuAction(new TabContextMenuAction(this)),
 	mContextMenuSeparatorAction(new QAction(this))
 {
 	connect(mImageAnnotator, &IImageAnnotator::currentTabChanged, mTabStateHandler.data(), &ICaptureTabStateHandler::currentTabChanged);
@@ -77,14 +79,45 @@ MultiCaptureHandler::MultiCaptureHandler(
 
 bool MultiCaptureHandler::canClose()
 {
+	auto discardUnsaved = false;
+	auto unsavedTabs = unsavedCount();
+
+	if (unsavedTabs > 1 && mConfig->promptSaveBeforeExit()) {
+		auto response = mMessageBoxService->yesNoCancel(
+				tr("Warning - ") + QApplication::applicationName(),
+				tr("%1 captures have not been saved.\nDo you want to save all of them?").arg(unsavedTabs));
+
+		if (response == MessageBoxResponse::Cancel) {
+			return false;
+		} else if (response == MessageBoxResponse::Yes) {
+			saveAllTabs();
+			if (unsavedCount() != 0) {
+				return false;
+			}
+		} else {
+			discardUnsaved = true;
+		}
+	}
+
 	while (mTabStateHandler->count() != 0) {
 		int index = mTabStateHandler->currentTabIndex();
-		if (!discardChanges(index)) {
+		if (!discardUnsaved && !discardChanges(index)) {
 			return false;
 		}
 		removeTab(index);
 	}
 	return true;
+}
+
+int MultiCaptureHandler::unsavedCount() const
+{
+	auto unsaved = 0;
+	for (auto index = 0; index < mTabStateHandler->count(); ++index) {
+		if (!mTabStateHandler->isSaved(index)) {
+			++unsaved;
+		}
+	}
+	return unsaved;
 }
 
 bool MultiCaptureHandler::canTakeNew()
@@ -181,7 +214,43 @@ void MultiCaptureHandler::removeImage()
 	deleteImageTab(mTabStateHandler->currentTabIndex());
 }
 
+bool MultiCaptureHandler::supportsTabs() const
+{
+	return true;
+}
+
+void MultiCaptureHandler::duplicateTab()
+{
+	duplicateTabAt(mTabStateHandler->currentTabIndex());
+}
+
+void MultiCaptureHandler::duplicateTabAt(int index)
+{
+	if (index < 0 || index >= mTabStateHandler->count()) {
+		return;
+	}
+
+	auto image = mImageAnnotator->imageAt(index);
+	load(CaptureDto(QPixmap::fromImage(image)));
+	captureChanged();
+}
+
+void MultiCaptureHandler::closeSavedTabs()
+{
+	// Going backwards as removing a tab shifts the index of all following tabs
+	for (auto index = mTabStateHandler->count() - 1; index >= 0; --index) {
+		if (mTabStateHandler->isSaved(index)) {
+			removeTab(index);
+		}
+	}
+}
+
 void MultiCaptureHandler::saveAt(int index, bool isInstant)
+{
+	saveAt(index, isInstant, mSavePathProvider);
+}
+
+void MultiCaptureHandler::saveAt(int index, bool isInstant, const QSharedPointer<ISavePathProvider> &savePathProvider)
 {
 	auto image = mImageAnnotator->imageAt(index);
 	SaveOperation operation(
@@ -191,7 +260,7 @@ void MultiCaptureHandler::saveAt(int index, bool isInstant)
 			mNotificationService,
 			mRecentImageService,
 			mImageSaver,
-			mSavePathProvider,
+			savePathProvider,
 			mFileDialogService,
 			mConfig,
 			mParent);
@@ -274,6 +343,10 @@ void MultiCaptureHandler::addTabContextMenuActions(const QSharedPointer<IIconLoa
 
 	mCopyPathToClipboardContextMenuAction->setText(tr("Copy Path"));
 
+	mDuplicateContextMenuAction->setText(tr("Duplicate Tab"));
+
+	mCloseSavedContextMenuAction->setText(tr("Close Saved Tabs"));
+
 	mContextMenuSeparatorAction->setSeparator(true);
 
 	mDeleteImageContextMenuAction->setText(tr("Delete"));
@@ -288,6 +361,9 @@ void MultiCaptureHandler::addTabContextMenuActions(const QSharedPointer<IIconLoa
 	connect(mCopyToClipboardContextMenuAction, &TabContextMenuAction::triggered, this, &MultiCaptureHandler::copyToClipboardTab);
 	connect(mDeleteImageContextMenuAction, &TabContextMenuAction::triggered, this, &MultiCaptureHandler::deleteImageTab);
 
+	connect(mDuplicateContextMenuAction, &TabContextMenuAction::triggered, this, &MultiCaptureHandler::duplicateTabAt);
+	connect(mCloseSavedContextMenuAction, &TabContextMenuAction::triggered, this, &MultiCaptureHandler::closeSavedTabs);
+
 	auto actions = QList<QAction *>{mSaveContextMenuAction,
 									mSaveAsContextMenuAction,
 									mSaveAllContextMenuAction,
@@ -295,6 +371,8 @@ void MultiCaptureHandler::addTabContextMenuActions(const QSharedPointer<IIconLoa
 									mOpenDirectoryContextMenuAction,
 									mCopyToClipboardContextMenuAction,
 									mCopyPathToClipboardContextMenuAction,
+									mDuplicateContextMenuAction,
+									mCloseSavedContextMenuAction,
 									mContextMenuSeparatorAction,
 									mDeleteImageContextMenuAction
 	};
@@ -313,10 +391,11 @@ void MultiCaptureHandler::saveTab(int index)
 
 void MultiCaptureHandler::saveAllTabs()
 {
+	auto batchSavePathProvider = QSharedPointer<BatchSavePathProvider>(new BatchSavePathProvider(mSavePathProvider));
 	int tabIndex = 0;
 	while (tabIndex < mTabStateHandler->count()) {
 		if (!mTabStateHandler->isSaved(tabIndex)) {
-			saveAt(tabIndex, true);
+			saveAt(tabIndex, true, batchSavePathProvider);
 		}
 		++tabIndex;
 	}

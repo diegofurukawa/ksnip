@@ -338,6 +338,9 @@ public:
 	virtual QKeySequence portalHotKey() const = 0;
 	virtual void setPortalHotKey(const QKeySequence &keySequence) = 0;
 
+	virtual QKeySequence repeatLastCaptureHotKey() const = 0;
+	virtual void setRepeatLastCaptureHotKey(const QKeySequence &keySequence) = 0;
+
 	// Actions
 
 	virtual QList<Action> actions() = 0;

@@ -23,6 +23,8 @@
 #include <QApplication>
 #include <QList>
 #include <QSharedPointer>
+#include <QStringList>
+#include <QTimer>
 
 #include "GlobalHotKey.h"
 #include "src/backend/config/IConfig.h"
@@ -43,6 +45,8 @@ public:
 signals:
 	void captureTriggered(CaptureModes captureMode) const;
 	void actionTriggered(const Action &action) const;
+	void repeatLastCaptureTriggered() const;
+	void registrationFailed(const QStringList &hotKeys) const;
 
 private:
 	QSharedPointer<IConfig> mConfig;
@@ -50,12 +54,18 @@ private:
 	QList<CaptureModes> mSupportedCaptureModes;
 	QSharedPointer<IPlatformChecker> mPlatformChecker;
 
+	QStringList mFailedHotKeys;
+	QStringList mReportedHotKeys;
+	QTimer mReportTimer;
+
 	void removeHotKeys();
+	QSharedPointer<GlobalHotKey> registerHotKey(const QKeySequence &keySequence);
 	void createHotKey(const QKeySequence &keySequence, CaptureModes captureMode);
 	void createHotKey(const Action &action);
 
 private slots:
 	void setupHotKeys();
+	void reportFailedHotKeys();
 };
 
 

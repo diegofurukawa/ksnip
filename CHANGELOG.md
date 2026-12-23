@@ -4,6 +4,14 @@
 * New: Allow pixel based adjustments via arrow keys when capturing an area. ([#646](https://github.com/ksnip/ksnip/issues/646), [#816](https://github.com/ksnip/ksnip/issues/816), [#887](https://github.com/ksnip/ksnip/issues/887), [#1002](https://github.com/ksnip/ksnip/issues/1002))
 * New: Enabled additional capture modes (RectArea, ActiveWindow, etc.) for Wayland and KDE Wayland backends.
 * New: Add Application Theme setting with System, Light and Dark color schemes. ([#1125](https://github.com/ksnip/ksnip/issues/1125))
+* New: Ask only once when closing with several unsaved tabs.
+* New: Duplicate Tab and Close Saved Tabs.
+* New: FastStone hotkey profile, warning for duplicate hotkeys and notification when a global hotkey is already in use.
+* New: Repeat last capture.
+* New: Filename wildcard @ for random characters.
+* New: Shortcuts for Save All (CTRL + SHIFT + S), Delete (CTRL + DEL) and Open Directory (CTRL + SHIFT + O).
+* Changed: Save As shortcut is now ALT + S.
+* Fixed: Save All with overwrite enabled could write several captures into the same file.
 
 * Fixed: Cannot compile from source, kImageAnnotatorConfig not found despite being built and installed. ([#1027](https://github.com/ksnip/ksnip/issues/1027))
 * Fixed: On Windows, dark mode left the window title bar light and the System theme did not follow the OS dark mode setting. ([#981](https://github.com/ksnip/ksnip/issues/981))

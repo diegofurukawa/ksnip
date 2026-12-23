@@ -29,8 +29,10 @@ class X11ErrorLogger
 public:
 	X11ErrorLogger();
 	~X11ErrorLogger() = default;
+	bool hasError() const;
 
 private:
+	static bool mHasError;
 
 	static int errorHandler(Display *d, XErrorEvent *e);
 };

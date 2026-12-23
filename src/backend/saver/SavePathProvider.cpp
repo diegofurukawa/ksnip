@@ -41,7 +41,8 @@ QString SavePathProvider::savePathWithFormat(const QString &format) const
 QString SavePathProvider::getFilename() const
 {
 	auto filename = WildcardResolver::replaceDateTimeWildcards(mConfig->saveFilename());
-	return WildcardResolver::replaceNumberWildcards(filename, saveDirectory(), getFormat(mConfig->saveFormat()));
+	filename = WildcardResolver::replaceNumberWildcards(filename, saveDirectory(), getFormat(mConfig->saveFormat()));
+	return WildcardResolver::replaceRandomWildcards(filename);
 }
 
 QString SavePathProvider::getFormat(const QString &format) const

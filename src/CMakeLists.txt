@@ -22,6 +22,7 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/backend/uploader/ftp/IFtpUploader.h
 	${CMAKE_SOURCE_DIR}/src/backend/uploader/ftp/FtpUploader.cpp
 	${CMAKE_SOURCE_DIR}/src/backend/saver/SavePathProvider.cpp
+	${CMAKE_SOURCE_DIR}/src/backend/saver/BatchSavePathProvider.cpp
 	${CMAKE_SOURCE_DIR}/src/backend/saver/ImageSaver.cpp
 	${CMAKE_SOURCE_DIR}/src/backend/saver/WildcardResolver.cpp
 	${CMAKE_SOURCE_DIR}/src/backend/saver/UniqueNameProvider.cpp
@@ -43,6 +44,7 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/common/adapter/fileDialog/FileDialogAdapter.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/MathHelper.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/PathHelper.cpp
+	${CMAKE_SOURCE_DIR}/src/common/helper/HotKeyProfiles.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/FileUrlHelper.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/RectHelper.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/EnumTranslator.cpp
@@ -150,6 +152,7 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/gui/captureHandler/CaptureHandlerFactory.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/captureHandler/SingleCaptureHandler.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/captureHandler/MultiCaptureHandler.cpp
+	${CMAKE_SOURCE_DIR}/src/gui/captureHandler/LastCapture.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/captureHandler/TabContextMenuAction.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/modelessWindows/IModelessWindow.h
 	${CMAKE_SOURCE_DIR}/src/gui/modelessWindows/IModelessWindowCreator.h

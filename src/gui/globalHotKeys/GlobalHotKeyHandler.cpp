@@ -29,6 +29,11 @@ GlobalHotKeyHandler::GlobalHotKeyHandler(
 {
 	connect(mConfig.data(), &IConfig::hotKeysChanged, this, &GlobalHotKeyHandler::setupHotKeys);
 
+	// Saving the settings triggers one change per hotkey, the timer merges them into a single report
+	mReportTimer.setSingleShot(true);
+	mReportTimer.setInterval(0);
+	connect(&mReportTimer, &QTimer::timeout, this, &GlobalHotKeyHandler::reportFailedHotKeys);
+
 	setupHotKeys();
 }
 
@@ -45,6 +50,8 @@ void GlobalHotKeyHandler::removeHotKeys()
 void GlobalHotKeyHandler::setupHotKeys()
 {
 	removeHotKeys();
+	mFailedHotKeys.clear();
+	mReportTimer.start();
 	if(mConfig->globalHotKeysEnabled()) {
 		createHotKey(mConfig->rectAreaHotKey(), CaptureModes::RectArea);
 		createHotKey(mConfig->lastRectAreaHotKey(), CaptureModes::LastRectArea);
@@ -53,6 +60,11 @@ void GlobalHotKeyHandler::setupHotKeys()
 		createHotKey(mConfig->activeWindowHotKey(), CaptureModes::ActiveWindow);
 		createHotKey(mConfig->windowUnderCursorHotKey(), CaptureModes::WindowUnderCursor);
         createHotKey(mConfig->portalHotKey(), CaptureModes::Portal);
+
+		if(!mConfig->repeatLastCaptureHotKey().isEmpty()) {
+			auto hotKey = registerHotKey(mConfig->repeatLastCaptureHotKey());
+			connect(hotKey.data(), &GlobalHotKey::pressed, this, &GlobalHotKeyHandler::repeatLastCaptureTriggered);
+		}
 
 		auto actions = mConfig->actions();
 		for (const auto& action : actions) {
@@ -64,9 +76,8 @@ void GlobalHotKeyHandler::setupHotKeys()
 void GlobalHotKeyHandler::createHotKey(const QKeySequence &keySequence, CaptureModes captureMode)
 {
 	if(mSupportedCaptureModes.contains(captureMode) && !keySequence.isEmpty()) {
-		auto hotKey = QSharedPointer<GlobalHotKey>(new GlobalHotKey(QApplication::instance(), keySequence, mPlatformChecker));
+		auto hotKey = registerHotKey(keySequence);
 		connect(hotKey.data(), &GlobalHotKey::pressed, [this, captureMode](){ emit captureTriggered(captureMode); });
-		mGlobalHotKeys.append(hotKey);
 	}
 }
 
@@ -77,9 +88,32 @@ void GlobalHotKeyHandler::createHotKey(const Action &action)
 	auto isPostProcessingOnlyAction = !action.isCaptureEnabled();
 	auto isRequestedCaptureSupported = action.isCaptureEnabled() && mSupportedCaptureModes.contains(action.captureMode());
 	if(isShortcutSet && isGlobal && (isPostProcessingOnlyAction || isRequestedCaptureSupported)) {
-		auto hotKey = QSharedPointer<GlobalHotKey>(new GlobalHotKey(QApplication::instance(), action.shortcut(), mPlatformChecker));
+		auto hotKey = registerHotKey(action.shortcut());
 		connect(hotKey.data(), &GlobalHotKey::pressed, [this, action](){ emit actionTriggered(action); });
-		mGlobalHotKeys.append(hotKey);
+	}
+}
+
+QSharedPointer<GlobalHotKey> GlobalHotKeyHandler::registerHotKey(const QKeySequence &keySequence)
+{
+	auto hotKey = QSharedPointer<GlobalHotKey>(new GlobalHotKey(QApplication::instance(), keySequence, mPlatformChecker));
+	mGlobalHotKeys.append(hotKey);
+
+	auto name = keySequence.toString(QKeySequence::NativeText);
+	if(!hotKey->isRegistered() && !mFailedHotKeys.contains(name)) {
+		mFailedHotKeys.append(name);
+	}
+	return hotKey;
+}
+
+void GlobalHotKeyHandler::reportFailedHotKeys()
+{
+	if(mFailedHotKeys == mReportedHotKeys) {
+		return;
+	}
+
+	mReportedHotKeys = mFailedHotKeys;
+	if(!mFailedHotKeys.isEmpty()) {
+		emit registrationFailed(mFailedHotKeys);
 	}
 }
 

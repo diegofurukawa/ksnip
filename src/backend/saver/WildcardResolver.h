@@ -24,12 +24,14 @@
 #include <QFile>
 #include <QDateTime>
 #include <QDir>
+#include <QRandomGenerator>
 
 class WildcardResolver
 {
 public:
 	static QString replaceDateTimeWildcards(const QString &filename);
 	static QString replaceNumberWildcards(const QString &filename, const QString &directory, const QString &format);
+	static QString replaceRandomWildcards(const QString &filename);
 
 private:
 	static int getHighestWildcardNumber(const QString &directory, const QString &leftPart, const QString &rightPart, const QString &format);

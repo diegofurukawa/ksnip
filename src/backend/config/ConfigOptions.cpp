@@ -584,6 +584,11 @@ QString ConfigOptions::portalHotKeyString()
 	return hotKeysSectionString() + QLatin1String("PortalHotKey");
 }
 
+QString ConfigOptions::repeatLastCaptureHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("RepeatLastCaptureHotKey");
+}
+
 QString ConfigOptions::applicationSectionString()
 {
 	return QLatin1String("Application/");

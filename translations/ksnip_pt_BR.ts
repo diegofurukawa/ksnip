@@ -638,6 +638,30 @@ Disabling this option makes also the action shortcuts ksnip only.</source>
         <translation>Atualmente, as teclas de atalho são suportadas apenas para Windows e X11.
 Desabilitar esta opção também torna os atalhos de ação apenas no ksnip.</translation>
     </message>
+    <message>
+        <source>Repeat last Capture</source>
+        <translation>Repetir última captura</translation>
+    </message>
+    <message>
+        <source>FastStone Profile</source>
+        <translation>Perfil FastStone</translation>
+    </message>
+    <message>
+        <source>ksnip Defaults</source>
+        <translation>Padrão do ksnip</translation>
+    </message>
+    <message>
+        <source>Use Print Screen based HotKeys, like FastStone Capture.
+Your desktop might already be using some of them, in that case
+they need to be disabled in the system keyboard settings first.</source>
+        <translation>Usar atalhos com a tecla Print Screen, como no FastStone Capture.
+Seu ambiente pode já estar usando alguns deles; nesse caso,
+é preciso desativá-los antes nas configurações de teclado do sistema.</translation>
+    </message>
+    <message>
+        <source>HotKeys assigned more than once: %1</source>
+        <translation>Atalhos repetidos: %1</translation>
+    </message>
 </context>
 <context>
     <name>ImageGrabberSettings</name>
@@ -1060,6 +1084,30 @@ e captura de tela.</translation>
         <source>Image Files</source>
         <translation>Arquivos de imagem</translation>
     </message>
+    <message>
+        <source>Repeat last Capture</source>
+        <translation>Repetir última captura</translation>
+    </message>
+    <message>
+        <source>Duplicate Tab</source>
+        <translation>Duplicar aba</translation>
+    </message>
+    <message>
+        <source>Close Saved Tabs</source>
+        <translation>Fechar abas salvas</translation>
+    </message>
+    <message>
+        <source>Global HotKeys not available</source>
+        <translation>Atalhos globais indisponíveis</translation>
+    </message>
+    <message>
+        <source>Already in use by the system or another application: %1</source>
+        <translation>Já em uso pelo sistema ou por outro programa: %1</translation>
+    </message>
+    <message>
+        <source>Save All</source>
+        <translation>Salvar tudo</translation>
+    </message>
 </context>
 <context>
     <name>MultiCaptureHandler</name>
@@ -1090,6 +1138,28 @@ e captura de tela.</translation>
     <message>
         <source>Delete</source>
         <translation>Excluir</translation>
+    </message>
+    <message>
+        <source>Save All</source>
+        <translation>Salvar tudo</translation>
+    </message>
+    <message>
+        <source>Duplicate Tab</source>
+        <translation>Duplicar aba</translation>
+    </message>
+    <message>
+        <source>Close Saved Tabs</source>
+        <translation>Fechar abas salvas</translation>
+    </message>
+    <message>
+        <source>Warning - </source>
+        <translation>Aviso - </translation>
+    </message>
+    <message>
+        <source>%1 captures have not been saved.
+Do you want to save all of them?</source>
+        <translation>%1 capturas não foram salvas.
+Deseja salvar todas?</translation>
     </message>
 </context>
 <context>
@@ -1242,6 +1312,10 @@ Nem todos os formatos de imagem têm suporte a todos os intervalos, o JPEG supor
     <message>
         <source>Save Quality</source>
         <translation>Qualidade para salvar</translation>
+    </message>
+    <message>
+        <source>- @ for a random character, @@@@ will result in e.g. x7Kq. Together with # the counter always starts at 1.</source>
+        <translation>- @ para um caractere aleatório, @@@@ resultará em, por exemplo, x7Kq. Junto com # o contador sempre começa em 1.</translation>
     </message>
 </context>
 <context>

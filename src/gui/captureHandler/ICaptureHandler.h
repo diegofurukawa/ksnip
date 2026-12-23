@@ -42,6 +42,9 @@ public:
 	virtual void copyPath() = 0;
 	virtual void openDirectory() = 0;
 	virtual void removeImage() = 0;
+	virtual bool supportsTabs() const = 0;
+	virtual void duplicateTab() = 0;
+	virtual void closeSavedTabs() = 0;
 	virtual void load(const CaptureDto &capture) = 0;
 	virtual QImage image() const = 0;
 	virtual void insertImageItem(const QPointF &pos, const QPixmap &pixmap) = 0;

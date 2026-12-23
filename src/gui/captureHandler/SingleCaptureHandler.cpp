@@ -126,6 +126,21 @@ void SingleCaptureHandler::removeImage()
 	}
 }
 
+bool SingleCaptureHandler::supportsTabs() const
+{
+	return false;
+}
+
+void SingleCaptureHandler::duplicateTab()
+{
+	// Nothing to do, there are no tabs
+}
+
+void SingleCaptureHandler::closeSavedTabs()
+{
+	// Nothing to do, there are no tabs
+}
+
 void SingleCaptureHandler::reset()
 {
 	mImageAnnotator->hide();

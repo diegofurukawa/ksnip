@@ -19,14 +19,23 @@
 
 #include "X11ErrorLogger.h"
 
+bool X11ErrorLogger::mHasError = false;
+
 X11ErrorLogger::X11ErrorLogger()
 {
+	mHasError = false;
 	XSetErrorHandler(errorHandler);
+}
+
+bool X11ErrorLogger::hasError() const
+{
+	return mHasError;
 }
 
 int X11ErrorLogger::errorHandler(Display *d, XErrorEvent *e)
 {
 	Q_UNUSED(d);
+	mHasError = true;
 	switch (e->error_code) {
 		case BadAccess:
 			qCritical("Unable to assign Global Hotkey, key sequence already in use by other Application");

@@ -52,14 +52,19 @@ bool X11KeyHandler::registerKey(const QKeySequence &keySequence)
 		return false;
 	}
 
-	X11ErrorLogger x11ErrorLogger;
 	mKeyCodeCombo = mKeyCodeMapper.map(keySequence);
+	if(mKeyCodeCombo.key == 0) {
+		return false; // Key is not available, zero would grab every key
+	}
+
+	XSync(display, False); // Errors from previous requests must not be mistaken for ours
+	X11ErrorLogger x11ErrorLogger;
 	for(auto fixedModifier : mFixedModifiers) {
 		GrabKey(display, fixedModifier);
 	}
 
 	XSync(display, False);
-	return true;
+	return !x11ErrorLogger.hasError();
 }
 
 bool X11KeyHandler::isKeyPressed(void *message)
@@ -85,7 +90,7 @@ bool X11KeyHandler::isMatching(const xcb_key_press_event_t *keyEvent, unsigned i
 void X11KeyHandler::unregisterKey() const
 {
 	auto display = QX11Info::display();
-	if(!display) {
+	if(!display || mKeyCodeCombo.key == 0) {
 		return;
 	}
 

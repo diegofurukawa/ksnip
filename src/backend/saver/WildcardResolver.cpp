@@ -50,6 +50,18 @@ QString WildcardResolver::replaceNumberWildcards(const QString &filename, const 
 	return filenameWithoutWildcards;
 }
 
+QString WildcardResolver::replaceRandomWildcards(const QString &filename)
+{
+	const auto characters = QLatin1String("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
+	auto filenameWithoutWildcards = filename;
+	for (auto &character : filenameWithoutWildcards) {
+		if (character == QLatin1Char('@')) {
+			character = characters.at(QRandomGenerator::global()->bounded(static_cast<int>(characters.size())));
+		}
+	}
+	return filenameWithoutWildcards;
+}
+
 int WildcardResolver::getHighestWildcardNumber(const QString &directory, const QString &leftPart, const QString &rightPart, const QString &format)
 {
 	auto rightPartWithFormat = rightPart + format;

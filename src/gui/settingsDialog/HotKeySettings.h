@@ -29,6 +29,7 @@
 #include "src/backend/config/IConfig.h"
 #include "src/widgets/KeySequenceLineEdit.h"
 #include "src/gui/globalHotKeys/HotKeyMap.h"
+#include "src/common/helper/HotKeyProfiles.h"
 
 class HotKeySettings : public QGroupBox
 {
@@ -47,6 +48,8 @@ private:
 	QLabel *mActiveWindowLabel;
 	QLabel *mWindowUnderCursorLabel;
 	QLabel *mPortalLabel;
+	QLabel *mRepeatLastCaptureLabel;
+	QLabel *mDuplicatesLabel;
 	KeySequenceLineEdit *mRectAreaKeySequenceLineEdit;
 	KeySequenceLineEdit *mLastRectAreaKeySequenceLineEdit;
 	KeySequenceLineEdit *mFullScreenKeySequenceLineEdit;
@@ -54,6 +57,7 @@ private:
 	KeySequenceLineEdit *mActiveWindowKeySequenceLineEdit;
 	KeySequenceLineEdit *mWindowUnderCursorKeySequenceLineEdit;
 	KeySequenceLineEdit *mPortalKeySequenceLineEdit;
+	KeySequenceLineEdit *mRepeatLastCaptureKeySequenceLineEdit;
 	QPushButton *mRectAreaClearPushButton;
 	QPushButton *mLastRectAreaClearPushButton;
 	QPushButton *mFullScreenClearPushButton;
@@ -61,6 +65,9 @@ private:
 	QPushButton *mActiveWindowClearPushButton;
 	QPushButton *mWindowUnderCursorClearPushButton;
 	QPushButton *mPortalClearPushButton;
+	QPushButton *mRepeatLastCaptureClearPushButton;
+	QPushButton *mFastStoneProfilePushButton;
+	QPushButton *mKsnipDefaultsPushButton;
 	QGridLayout *mLayout;
 	QList<CaptureModes> mCaptureModes;
 	QSharedPointer<IConfig> mConfig;
@@ -68,9 +75,12 @@ private:
 
 	void initGui();
 	void loadConfig();
+	void applyProfile(const HotKeyProfile &profile);
+	QList<KeySequenceLineEdit*> keySequenceLineEdits() const;
 
 private slots:
 	void globalHotKeysStateChanged();
+	void updateDuplicatesWarning();
 };
 
 

@@ -34,6 +34,7 @@
 #include "src/common/provider/NewCaptureNameProvider.h"
 #include "src/common/provider/PathFromCaptureProvider.h"
 #include "src/common/loader/IIconLoader.h"
+#include "src/backend/saver/BatchSavePathProvider.h"
 #include "src/dependencyInjector/DependencyInjector.h"
 
 class MultiCaptureHandler : public ICaptureHandler
@@ -69,6 +70,9 @@ public:
 	void copyPath() override;
 	void openDirectory() override;
 	void removeImage() override;
+	bool supportsTabs() const override;
+	void duplicateTab() override;
+	void closeSavedTabs() override;
 	void load(const CaptureDto &capture) override;
 	QImage image() const override;
 	void insertImageItem(const QPointF &pos, const QPixmap &pixmap) override;
@@ -99,11 +103,15 @@ private:
 	TabContextMenuAction *mCopyPathToClipboardContextMenuAction;
 	TabContextMenuAction *mCopyToClipboardContextMenuAction;
 	TabContextMenuAction *mDeleteImageContextMenuAction;
+	TabContextMenuAction *mDuplicateContextMenuAction;
+	TabContextMenuAction *mCloseSavedContextMenuAction;
 	QAction *mContextMenuSeparatorAction;
 
 	bool discardChanges(int index);
 	void removeTab(int currentTabIndex);
 	void saveAt(int index, bool isInstant);
+	void saveAt(int index, bool isInstant, const QSharedPointer<ISavePathProvider> &savePathProvider);
+	int unsavedCount() const;
 	void addTabContextMenuActions(const QSharedPointer<IIconLoader> &iconLoader);
 
 private slots:
@@ -120,6 +128,7 @@ private slots:
 	void copyToClipboardTab(int index);
 	void copyPathToClipboardTab(int index);
 	void deleteImageTab(int index);
+	void duplicateTabAt(int index);
 };
 
 #endif //KSNIP_MULTICAPTUREHANDLER_H

@@ -55,6 +55,9 @@ MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 	mCloseWindowAction(new QAction(this)),
 	mOcrAction(new QAction(this)),
 	mCutAction(new QAction(this)),
+	mRepeatLastCaptureAction(new QAction(this)),
+	mDuplicateTabAction(new QAction(this)),
+	mCloseSavedTabsAction(new QAction(this)),
 	mMainLayout(layout()),
 	mActionsMenu(new ActionsMenu(mConfig)),
 	mRecentImagesMenu(new RecentImagesMenu(mDependencyInjector->get<IRecentImageService>(), this)),
@@ -73,7 +76,8 @@ MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 	mActionProcessor(new ActionProcessor),
 	mSavePathProvider(mDependencyInjector->get<ISavePathProvider>()),
 	mOcrWindowHandler(mDependencyInjector->get<IOcrWindowHandler>()),
-	mDelayHandler(mDependencyInjector->get<IDelayHandler>())
+	mDelayHandler(mDependencyInjector->get<IDelayHandler>()),
+	mLastCapture(mConfig->captureMode(), mConfig->captureCursor(), mConfig->captureDelay())
 {
 	initGui();
 
@@ -95,6 +99,8 @@ MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 
 	connect(mGlobalHotKeyHandler, &GlobalHotKeyHandler::captureTriggered, this, &MainWindow::triggerCapture);
 	connect(mGlobalHotKeyHandler, &GlobalHotKeyHandler::actionTriggered, this, &MainWindow::actionTriggered);
+	connect(mGlobalHotKeyHandler, &GlobalHotKeyHandler::repeatLastCaptureTriggered, this, &MainWindow::repeatLastCapture);
+	connect(mGlobalHotKeyHandler, &GlobalHotKeyHandler::registrationFailed, this, &MainWindow::hotKeyRegistrationFailed);
 
 	connect(mUploadHandler.data(), &IUploadHandler::finished, this, &MainWindow::uploadFinished);
 
@@ -164,6 +170,7 @@ void MainWindow::requestCapture(CaptureModes captureMode, bool captureCursor, in
 		return;
 	}
 
+	mLastCapture.requested(captureMode, captureCursor, delay);
 	captureScreenshot(captureMode, captureCursor, delay);
 }
 
@@ -188,6 +195,7 @@ void MainWindow::processCapture(const CaptureDto &capture)
 		return;
 	}
 
+	mLastCapture.finished();
 	processImage(capture);
 	capturePostProcessing();
 }
@@ -346,6 +354,8 @@ void MainWindow::setEnablements(bool enabled)
 	mRenameAction->setEnabled(enabled);
 	mModifyCanvasAction->setEnabled(enabled);
 	mCutAction->setEnabled(enabled);
+	mDuplicateTabAction->setEnabled(enabled && mCaptureHandler->supportsTabs());
+	mCloseSavedTabsAction->setEnabled(enabled && mCaptureHandler->supportsTabs());
 	mActionProcessor->setPostProcessingEnabled(enabled);
 	mOcrAction->setEnabled(mPluginManager->isAvailable(PluginType::Ocr) && enabled);
 }
@@ -373,6 +383,8 @@ void MainWindow::triggerCapture(CaptureModes captureMode)
 
 void MainWindow::capture(CaptureModes captureMode, bool captureCursor, int delay)
 {
+	mLastCapture.requested(captureMode, captureCursor, delay);
+
 	auto isMainWindowVisible = !isMinimized();
 	auto adjustedDelay = mDelayHandler->getDelay(delay, isMainWindowVisible);
 
@@ -421,11 +433,12 @@ void MainWindow::initGui()
 	connect(mToolBar, &MainToolBar::cropActionTriggered, mImageAnnotator, &IImageAnnotator::showCropper);
 
 	mSaveAsAction->setText(tr("Save As..."));
-	mSaveAsAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_S);
+	mSaveAsAction->setShortcut(Qt::ALT | Qt::Key_S);
 	mSaveAsAction->setIcon(iconLoader->loadForTheme(QLatin1String("saveAs")));
 	connect(mSaveAsAction, &QAction::triggered, this, &MainWindow::saveAsClicked);
 
 	mSaveAllAction->setText(tr("Save All"));
+	mSaveAllAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_S);
 	mSaveAllAction->setIcon(iconLoader->loadForTheme(QLatin1String("save")));
 	connect(mSaveAllAction, &QAction::triggered, this, &MainWindow::saveAllClicked);
 
@@ -483,6 +496,7 @@ void MainWindow::initGui()
 	connect(mRenameAction, &QAction::triggered, mCaptureHandler, &ICaptureHandler::rename);
 
 	mOpenDirectoryAction->setText(tr("Open Directory"));
+	mOpenDirectoryAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_O);
 	connect(mOpenDirectoryAction, &QAction::triggered, mCaptureHandler, &ICaptureHandler::openDirectory);
 
 	mToggleDocksAction->setText(tr("Hide Docks"));
@@ -527,6 +541,7 @@ void MainWindow::initGui()
 	connect(mPinAction, &QAction::triggered, this, &MainWindow::showPinWindow);
 
 	mRemoveImageAction->setText(tr("Delete"));
+	mRemoveImageAction->setShortcut(Qt::CTRL | Qt::Key_Delete);
 	mRemoveImageAction->setIcon(iconLoader->loadForTheme(QLatin1String("delete")));
 	connect(mRemoveImageAction, &QAction::triggered, mCaptureHandler, &ICaptureHandler::removeImage);
 
@@ -537,6 +552,17 @@ void MainWindow::initGui()
 	mCutAction->setShortcut(Qt::SHIFT | Qt::Key_T);
 	connect(mCutAction, &QAction::triggered, mImageAnnotator, &IImageAnnotator::showCutter);
 
+	mRepeatLastCaptureAction->setText(tr("Repeat last Capture"));
+	connect(mRepeatLastCaptureAction, &QAction::triggered, this, &MainWindow::repeatLastCapture);
+
+	mDuplicateTabAction->setText(tr("Duplicate Tab"));
+	mDuplicateTabAction->setShortcut(Qt::ALT | Qt::Key_C);
+	connect(mDuplicateTabAction, &QAction::triggered, mCaptureHandler, &ICaptureHandler::duplicateTab);
+
+	mCloseSavedTabsAction->setText(tr("Close Saved Tabs"));
+	mCloseSavedTabsAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_W);
+	connect(mCloseSavedTabsAction, &QAction::triggered, mCaptureHandler, &ICaptureHandler::closeSavedTabs);
+
 	mActionsMenu->setTitle(tr("Actions"));
 	mActionsMenu->setIcon(iconLoader->loadForTheme(QLatin1String("action")));
 	connect(mActionsMenu, &ActionsMenu::triggered, this, &MainWindow::actionTriggered);
@@ -546,6 +572,7 @@ void MainWindow::initGui()
 
 	auto menu = menuBar()->addMenu(tr("&File"));
 	menu->addAction(mToolBar->newCaptureAction());
+	menu->addAction(mRepeatLastCaptureAction);
 	menu->addSeparator();
 	menu->addMenu(mActionsMenu);
 	menu->addSeparator();
@@ -578,6 +605,9 @@ void MainWindow::initGui()
 	menu->addAction(mCutAction);
 	menu->addAction(mAddWatermarkAction);
 	menu->addSeparator();
+	menu->addAction(mDuplicateTabAction);
+	menu->addAction(mCloseSavedTabsAction);
+	menu->addSeparator();
 	menu->addAction(mRemoveImageAction);
 	menu = menuBar()->addMenu(tr("&View"));
 	menu->addAction(mOpenDirectoryAction);
@@ -595,6 +625,7 @@ void MainWindow::initGui()
 	if(mConfig->useTrayIcon()) {
 		connect(mTrayIcon, &TrayIcon::showEditorTriggered, [this](){ mVisibilityHandler->enforceVisible(); });
 		mTrayIcon->setCaptureActions(mToolBar->captureActions());
+		mTrayIcon->setRepeatLastCaptureAction(mRepeatLastCaptureAction);
 		mTrayIcon->setOpenAction(mOpenImageAction);
 		mTrayIcon->setSaveAction(mToolBar->saveAction());
 		mTrayIcon->setPasteAction(mPasteAction);
@@ -782,6 +813,7 @@ void MainWindow::sessionFinished()
 
 void MainWindow::captureCanceled()
 {
+	mLastCapture.canceled();
 	mVisibilityHandler->restoreState();
 }
 
@@ -832,4 +864,22 @@ void MainWindow::showAfterAction(bool minimized)
 void MainWindow::showOcrWindow()
 {
 	mOcrWindowHandler->add(QPixmap::fromImage(mCaptureHandler->image()));
+}
+
+void MainWindow::repeatLastCapture()
+{
+	if(!mCaptureHandler->canTakeNew()){
+		return;
+	}
+
+	auto captureMode = mLastCapture.repeatMode(mImageGrabber->supportedCaptureModes(), !mConfig->lastRectArea().isNull());
+	capture(captureMode, mLastCapture.captureCursor(), mLastCapture.delay());
+}
+
+void MainWindow::hotKeyRegistrationFailed(const QStringList &hotKeys)
+{
+	auto title = tr("Global HotKeys not available");
+	auto message = tr("Already in use by the system or another application: %1").arg(hotKeys.join(QLatin1String(", ")));
+	NotifyOperation operation(title, message, NotificationTypes::Warning, mNotificationService, mConfig);
+	operation.execute();
 }

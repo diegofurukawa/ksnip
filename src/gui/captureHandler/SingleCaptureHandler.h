@@ -62,6 +62,9 @@ public:
 	void copyPath() override;
 	void openDirectory() override;
 	void removeImage() override;
+	bool supportsTabs() const override;
+	void duplicateTab() override;
+	void closeSavedTabs() override;
 	void load(const CaptureDto &capture) override;
 	QImage image() const override;
 	void insertImageItem(const QPointF &pos, const QPixmap &pixmap) override;

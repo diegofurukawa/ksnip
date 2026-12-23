@@ -22,6 +22,7 @@
 TrayIcon::TrayIcon(const QSharedPointer<IConfig> &config, const QSharedPointer<IIconLoader> &iconLoader, QObject *parent) :
 	QSystemTrayIcon(parent),
 	mConfig(config),
+	mRepeatLastCaptureAction(nullptr),
 	mOpenAction(nullptr),
 	mSaveAction(nullptr),
 	mPasteAction(nullptr),
@@ -48,6 +49,7 @@ void TrayIcon::setupMenu()
 	for(auto captureAction : mCaptureActions) {
 		mMenu.addAction(captureAction);
 	}
+	mMenu.addAction(mRepeatLastCaptureAction);
 	mMenu.addSeparator();
 	mMenu.addMenu(mActionsMenu);
 	mMenu.addSeparator();
@@ -69,6 +71,11 @@ TrayIcon::~TrayIcon()
 void TrayIcon::setCaptureActions(const QList<QAction*> &captureActions)
 {
 	mCaptureActions = captureActions;
+}
+
+void TrayIcon::setRepeatLastCaptureAction(QAction *action)
+{
+	mRepeatLastCaptureAction = action;
 }
 
 void TrayIcon::setOpenAction(QAction *action)

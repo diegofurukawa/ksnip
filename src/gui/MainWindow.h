@@ -41,6 +41,7 @@
 #include "src/gui/globalHotKeys/GlobalHotKeyHandler.h"
 #include "src/gui/captureHandler/CaptureHandlerFactory.h"
 #include "src/gui/captureHandler/ICaptureChangeListener.h"
+#include "src/gui/captureHandler/LastCapture.h"
 #include "src/gui/widgetVisibilityHandler/WidgetVisibilityHandlerFactory.h"
 #include "src/gui/modelessWindows/pinWindow/IPinWindowHandler.h"
 #include "src/gui/modelessWindows/ocrWindow/IOcrWindowHandler.h"
@@ -126,6 +127,9 @@ private:
 	QAction *mCloseWindowAction;
 	QAction *mOcrAction;
 	QAction *mCutAction;
+	QAction *mRepeatLastCaptureAction;
+	QAction *mDuplicateTabAction;
+	QAction *mCloseSavedTabsAction;
 	MainToolBar *mToolBar;
 	QLayout *mMainLayout;
 	ActionsMenu *mActionsMenu;
@@ -145,6 +149,7 @@ private:
 	ActionProcessor *mActionProcessor;
 	QSharedPointer<IOcrWindowHandler> mOcrWindowHandler;
 	QSharedPointer<IDelayHandler> mDelayHandler;
+	LastCapture mLastCapture;
 
     void setEnablements(bool enabled);
     void loadSettings();
@@ -189,6 +194,8 @@ private slots:
 	void actionTriggered(const Action &action);
 	void showAfterAction(bool minimized);
 	void showOcrWindow();
+	void repeatLastCapture();
+	void hotKeyRegistrationFailed(const QStringList &hotKeys);
 };
 
 #endif // KSNIP_MAINWINDOW_H

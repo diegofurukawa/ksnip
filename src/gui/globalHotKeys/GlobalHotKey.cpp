@@ -23,7 +23,7 @@ GlobalHotKey::GlobalHotKey(QCoreApplication *app, const QKeySequence &keySequenc
 {
 	mApp = app;
     auto keyHandler = KeyHandlerFactory::create(platformChecker);
-	keyHandler->registerKey(keySequence);
+	mIsRegistered = keyHandler->registerKey(keySequence);
 	mKeyEventFilter = new NativeKeyEventFilter(keyHandler);
 	mApp->installNativeEventFilter(mKeyEventFilter);
 	connect(mKeyEventFilter, &NativeKeyEventFilter::triggered, this, &GlobalHotKey::pressed);
@@ -33,4 +33,9 @@ GlobalHotKey::~GlobalHotKey()
 {
 	mApp->removeNativeEventFilter(mKeyEventFilter);
 	delete mKeyEventFilter;
+}
+
+bool GlobalHotKey::isRegistered() const
+{
+	return mIsRegistered;
 }

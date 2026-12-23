@@ -40,7 +40,7 @@ Latest ksnip version contains following features:
 * Upload screenshots via FTP in anonymous or user mode.
 * Upload screenshots via custom user defined scripts.
 * Command-line support, for capturing screenshots and saving to default location, filename and format.
-* Filename wildcards for Year ($Y), Month ($M), Day ($D), Time ($T) and Counter (multiple # characters for number with zero-leading padding).
+* Filename wildcards for Year ($Y), Month ($M), Day ($D), Time ($T), Counter (multiple # characters for number with zero-leading padding) and random characters (@).
 * Print screenshot or save it to PDF/PS.
 * Annotate screenshots with pen, marker, rectangles, ellipses, texts and other tools.
 * Annotate screenshots with stickers and add custom stickers.
@@ -48,7 +48,8 @@ Latest ksnip version contains following features:
 * Obfuscate image regions with blur and pixelate.
 * Add effects to image (Drop Shadow, Grayscale, invert color or Border).
 * Add watermarks to captured images.
-* Global hotkeys for capturing screenshots (currently only for Windows and X11).
+* Global hotkeys for capturing screenshots (currently only for Windows and X11), including a FastStone Capture like profile.
+* Repeat last capture.
 * Tabs for screenshots and images.
 * Open existing images via dialog, drag-and-drop or paste from clipboard.
 * Run as single instance application (secondary instances send cli parameter to primary instance).
