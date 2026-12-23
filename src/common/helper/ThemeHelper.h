@@ -22,6 +22,9 @@
 
 #include <QApplication>
 #include <QPalette>
+#include <QVariant>
+
+#include <optional>
 
 #include "src/common/enum/Theme.h"
 
@@ -29,9 +32,15 @@ class ThemeHelper
 {
 public:
 	static void apply(Theme theme, const QString &applicationStyle, QApplication &app);
+	static bool isDark(Theme theme, const std::optional<bool> &systemPrefersDark, const QPalette &platformPalette);
+	static std::optional<bool> prefersDark(const QVariant &portalColorScheme);
 
 private:
+	static std::optional<bool> systemPrefersDark();
+	static void applyClassic(const QString &applicationStyle, QApplication &app);
+#ifdef Q_OS_WIN
 	static QPalette darkFusionPalette();
+#endif
 };
 
 #endif //KSNIP_THEMEHELPER_H

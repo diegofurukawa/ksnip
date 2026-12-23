@@ -296,6 +296,50 @@ to the new content, increasing this delay might improve the behavior.</source>
 um novo conteúdo, caso a janela principal não esteja ajustada corretamente
  ao novo conteúdo, aumentar esse atraso pode melhorar o comportamento.</translation>
     </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Sistema</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Claro</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Escuro</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Clássico</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>Selecionar</translation>
+    </message>
+    <message>
+        <source>Temp Directory</source>
+        <translation>Pasta temporária</translation>
+    </message>
+    <message>
+        <source>Resize delay</source>
+        <translation>Atraso do redimensionamento</translation>
+    </message>
+    <message>
+        <source>Sets the color scheme of the application.
+System follows the color scheme configured on the system,
+Light and Dark enforce the selected color scheme.
+Classic uses the previous look with the selected Application Style.
+Change requires ksnip restart to take effect.</source>
+        <translation>Define as cores da aplicação.
+Sistema segue as cores configuradas no sistema,
+Claro e Escuro usam sempre a versão escolhida.
+Clássico usa a aparência anterior com o Estilo da Aplicação escolhido.
+É necessário reiniciar o ksnip para aplicar a mudança.</translation>
+    </message>
 </context>
 <context>
     <name>AuthorTab</name>
@@ -353,7 +397,7 @@ Deseja salvá-la?</translation>
     <name>CaptureModePicker</name>
     <message>
         <source>New</source>
-        <translation>Novo</translation>
+        <translation>Nova</translation>
     </message>
     <message>
         <source>Draw a rectangular area with your mouse</source>
@@ -864,7 +908,7 @@ Mudança requer reinicialização.</translation>
     <name>MainToolBar</name>
     <message>
         <source>New</source>
-        <translation>Novo</translation>
+        <translation>Nova</translation>
     </message>
     <message>
         <source>Delay in seconds between triggering
@@ -1436,6 +1480,10 @@ Quando omitido, tudo é copiado.</translation>
     <message>
         <source>FTP Uploader</source>
         <translation>Uploader FTP</translation>
+    </message>
+    <message>
+        <source>Search Settings...</source>
+        <translation>Buscar...</translation>
     </message>
 </context>
 <context>

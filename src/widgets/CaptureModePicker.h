@@ -21,6 +21,7 @@
 #define KSNIP_CAPTUREMODEPICKER_H
 
 #include <QAction>
+#include <QHash>
 
 #include "src/widgets/CustomToolButton.h"
 #include "src/common/loader/IIconLoader.h"
@@ -40,9 +41,13 @@ public:
 signals:
     void captureModeSelected(CaptureModes mode) const;
 
+protected:
+    void paintEvent(QPaintEvent *event) override;
+
 private:
     CaptureModes mSelectedCaptureMode;
     QList<QAction*> mCaptureActions;
+    QHash<QAction*, QIcon> mPrimaryIcons;
 
     void init(const QList<CaptureModes> &captureModes, const QSharedPointer<IIconLoader> &iconLoader);
     void selectCaptureMode(CaptureModes mode);

@@ -18,6 +18,10 @@
  */
 
 #include "CaptureModePicker.h"
+#include "src/common/helper/PopTheme.h"
+
+#include <QStyleOptionToolButton>
+#include <QStylePainter>
 
 CaptureModePicker::CaptureModePicker(const QList<CaptureModes> &captureModes, const QSharedPointer<IIconLoader> &iconLoader)
 {
@@ -25,6 +29,7 @@ CaptureModePicker::CaptureModePicker(const QList<CaptureModes> &captureModes, co
 
     setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     setButtonText(tr("New"));
+    setObjectName(PopTheme::primaryButtonName());
 }
 
 void CaptureModePicker::setCaptureMode(CaptureModes mode)
@@ -54,6 +59,7 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
 				iconLoader->loadForTheme(QLatin1String("drawRect.svg")),
 				CaptureModes::RectArea,
 				QKeySequence(Qt::SHIFT | Qt::Key_R));
+	    mPrimaryIcons.insert(action, iconLoader->load(QLatin1String("dark/drawRect.svg")));
         menu->addAction(action);
     }
 
@@ -64,6 +70,7 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
 				iconLoader->loadForTheme(QLatin1String("lastRect.svg")),
 			CaptureModes::LastRectArea,
 			QKeySequence(Qt::SHIFT | Qt::Key_L));
+	    mPrimaryIcons.insert(action, iconLoader->load(QLatin1String("dark/lastRect.svg")));
 		menu->addAction(action);
 	}
 
@@ -74,6 +81,7 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
 				iconLoader->loadForTheme(QLatin1String("fullScreen.svg")),
 				CaptureModes::FullScreen,
 				QKeySequence(Qt::SHIFT | Qt::Key_F));
+	    mPrimaryIcons.insert(action, iconLoader->load(QLatin1String("dark/fullScreen.svg")));
         menu->addAction(action);
     }
 
@@ -84,6 +92,7 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
 				iconLoader->loadForTheme(QLatin1String("currentScreen.svg")),
 	    		CaptureModes::CurrentScreen,
 				QKeySequence(Qt::SHIFT | Qt::Key_M));
+	    mPrimaryIcons.insert(action, iconLoader->load(QLatin1String("dark/currentScreen.svg")));
         menu->addAction(action);
     }
 
@@ -94,6 +103,7 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
 				iconLoader->loadForTheme(QLatin1String("activeWindow.svg")),
 	    		CaptureModes::ActiveWindow,
 				QKeySequence(Qt::SHIFT | Qt::Key_A));
+	    mPrimaryIcons.insert(action, iconLoader->load(QLatin1String("dark/activeWindow.svg")));
         menu->addAction(action);
     }
 
@@ -104,6 +114,7 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
 				iconLoader->loadForTheme(QLatin1String("windowUnderCursor.svg")),
 				CaptureModes::WindowUnderCursor,
 				QKeySequence(Qt::SHIFT | Qt::Key_U));
+	    mPrimaryIcons.insert(action, iconLoader->load(QLatin1String("dark/windowUnderCursor.svg")));
         menu->addAction(action);
     }
 
@@ -114,6 +125,7 @@ void CaptureModePicker::init(const QList<CaptureModes> &captureModes, const QSha
 				iconLoader->loadForTheme(QLatin1String("wayland.svg")),
                 CaptureModes::Portal,
                 QKeySequence(Qt::SHIFT | Qt::Key_T));
+	    mPrimaryIcons.insert(action, iconLoader->load(QLatin1String("dark/wayland.svg")));
         menu->addAction(action);
     }
 
@@ -150,4 +162,22 @@ void CaptureModePicker::selectCaptureMode(CaptureModes mode)
 QList<QAction*> CaptureModePicker::captureActions() const
 {
 	return mCaptureActions;
+}
+
+/*
+ * The button is drawn on the accent color, which is bright in the light and in
+ * the dark theme, so it always needs the icon made for bright backgrounds.
+ */
+void CaptureModePicker::paintEvent(QPaintEvent *event)
+{
+	if (!PopTheme::isActive() || !mPrimaryIcons.contains(defaultAction())) {
+		CustomToolButton::paintEvent(event);
+		return;
+	}
+
+	QStylePainter painter(this);
+	QStyleOptionToolButton option;
+	initStyleOption(&option);
+	option.icon = mPrimaryIcons.value(defaultAction());
+	painter.drawComplexControl(QStyle::CC_ToolButton, option);
 }

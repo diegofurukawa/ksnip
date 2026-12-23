@@ -80,6 +80,10 @@ private:
     QAction *mCropAction;
     QAction *mUndoAction;
     QAction *mRedoAction;
+    bool mIsCollapsed;
+
+    void showIconOnly(QToolButton *button);
+    static void addShortcutToToolTip(QAction *action);
 };
 
 #endif //KSNIP_MAINTOOLBAR_H

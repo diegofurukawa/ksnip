@@ -15,6 +15,8 @@ set(UNITTEST_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/captureHandler/CaptureTabsTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/captureHandler/LastCaptureTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/common/helper/HotKeyProfilesTests.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/common/helper/ThemeHelperTests.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/widgets/MainToolBarTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/backend/saver/SavePathTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/operations/DeleteImageOperationTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/operations/LoadImageFromFileOperationTests.cpp

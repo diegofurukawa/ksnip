@@ -286,7 +286,7 @@ void Config::setApplicationStyle(const QString &style)
 Theme Config::theme() const
 {
 	auto theme = loadValue(ConfigOptions::themeString(), static_cast<int>(Theme::System)).toInt();
-	if (theme < static_cast<int>(Theme::System) || theme > static_cast<int>(Theme::Dark)) {
+	if (theme < static_cast<int>(Theme::System) || theme > static_cast<int>(Theme::Classic)) {
 		return Theme::System;
 	}
 	return static_cast<Theme>(theme);

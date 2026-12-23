@@ -103,19 +103,22 @@ void ApplicationSettings::initGui()
 
 	mApplicationStyleCombobox->addItems(QStyleFactory::keys());
 	mApplicationStyleCombobox->setToolTip(mApplicationStyleLabel->toolTip());
-	mApplicationStyleCombobox->setFixedWidth(100);
+	mApplicationStyleCombobox->setMinimumWidth(100);
 
 	mThemeLabel->setText(tr("Theme") + QLatin1String(":"));
 	mThemeLabel->setToolTip(tr("Sets the color scheme of the application.\n"
 	                           "System follows the color scheme configured on the system,\n"
 	                           "Light and Dark enforce the selected color scheme.\n"
+	                           "Classic uses the previous look with the selected Application Style.\n"
 	                           "Change requires ksnip restart to take effect."));
 
 	mThemeCombobox->addItem(tr("System"));
 	mThemeCombobox->addItem(tr("Light"));
 	mThemeCombobox->addItem(tr("Dark"));
+	mThemeCombobox->addItem(tr("Classic"));
 	mThemeCombobox->setToolTip(mThemeLabel->toolTip());
-	mThemeCombobox->setFixedWidth(100);
+	mThemeCombobox->setMinimumWidth(100);
+	connect(mThemeCombobox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &ApplicationSettings::themeChanged);
 
 	mLayout->setAlignment(Qt::AlignTop);
 	mLayout->setColumnMinimumWidth(0, 10);
@@ -163,6 +166,7 @@ void ApplicationSettings::loadConfig()
     mTempDirectoryLineEdit->setText(mConfig->tempDirectory());
 
 	useTabsChanged();
+	themeChanged();
 }
 
 void ApplicationSettings::saveSettings()
@@ -185,6 +189,13 @@ void ApplicationSettings::saveSettings()
 void ApplicationSettings::useTabsChanged()
 {
 	mAutoHideTabsCheckbox->setEnabled(mUseTabsCheckbox->isChecked());
+}
+
+void ApplicationSettings::themeChanged()
+{
+	auto isClassic = static_cast<Theme>(mThemeCombobox->currentIndex()) == Theme::Classic;
+	mApplicationStyleLabel->setEnabled(isClassic);
+	mApplicationStyleCombobox->setEnabled(isClassic);
 }
 
 void ApplicationSettings::chooseTempDirectory()

@@ -19,6 +19,7 @@
  */
 
 #include "MainToolBar.h"
+#include "src/common/helper/PopTheme.h"
 
 MainToolBar::MainToolBar(
 		const QList<CaptureModes> &captureModes,
@@ -40,7 +41,8 @@ MainToolBar::MainToolBar(
 	mCopyAction(new QAction(this)),
 	mCropAction(new QAction(this)),
 	mUndoAction(undoAction),
-	mRedoAction(redoAction)
+	mRedoAction(redoAction),
+	mIsCollapsed(false)
 {
     connect(mCaptureModePicker, &CaptureModePicker::captureModeSelected, this, &MainToolBar::captureModeSelected);
 
@@ -108,6 +110,16 @@ MainToolBar::MainToolBar(
     mCropAction->setShortcut(Qt::SHIFT + Qt::Key_C);
     connect(mCropAction, &QAction::triggered, this, &MainToolBar::cropActionTriggered);
 
+    if (PopTheme::isActive()) {
+        showIconOnly(mUndoButton);
+        showIconOnly(mRedoButton);
+        showIconOnly(mCropButton);
+    }
+
+    for (auto action : { mSaveAction, mCopyAction, mUndoAction, mRedoAction, mCropAction }) {
+        addShortcutToToolTip(action);
+    }
+
     setWindowTitle(tr("Tools"));
     setFloatable(false);
     setMovable(false);
@@ -116,9 +128,14 @@ MainToolBar::MainToolBar(
     addSeparator();
     addWidget(mSaveButton);
     addWidget(mCopyButton);
+    if (PopTheme::isActive()) {
+        addSeparator();
+    }
     addWidget(mUndoButton);
     addWidget(mRedoButton);
-    addSeparator();
+    if (!PopTheme::isActive()) {
+        addSeparator();
+    }
     addWidget(mCropButton);
     addSeparator();
     addWidget(mDelayLabel);
@@ -199,10 +216,22 @@ QList<QAction *> MainToolBar::captureActions() const
 
 void MainToolBar::setCollapsed(bool isCollapsed)
 {
+	mIsCollapsed = isCollapsed;
 	isCollapsed ? setFixedSize(0, 0) : setFixedSize(sizeHint());
 }
 
 bool MainToolBar::isCollapsed() const
 {
-	return size() != sizeHint();
+	return mIsCollapsed;
+}
+
+void MainToolBar::showIconOnly(QToolButton *button)
+{
+	button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+	button->setAccessibleName(button->defaultAction()->text());
+}
+
+void MainToolBar::addShortcutToToolTip(QAction *action)
+{
+	action->setToolTip(QString(QLatin1String("%1 (%2)")).arg(action->toolTip(), action->shortcut().toString(QKeySequence::NativeText)));
 }

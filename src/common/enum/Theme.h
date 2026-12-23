@@ -24,7 +24,8 @@ enum class Theme
 {
 	System = 0,
 	Light = 1,
-	Dark = 2
+	Dark = 2,
+	Classic = 3
 };
 
 Q_DECLARE_METATYPE(Theme)

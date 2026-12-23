@@ -43,5 +43,15 @@
     <file>dark/wayland.svg</file>
     <file>dark/delete.svg</file>
     <file>dark/action.svg</file>
+
+    <file>controls/light/arrowDown.svg</file>
+    <file>controls/light/arrowUp.svg</file>
+    <file>controls/light/arrowRight.svg</file>
+    <file>controls/light/close.svg</file>
+    <file>controls/dark/arrowDown.svg</file>
+    <file>controls/dark/arrowUp.svg</file>
+    <file>controls/dark/arrowRight.svg</file>
+    <file>controls/dark/close.svg</file>
+    <file>controls/check.svg</file>
 </qresource>
 </RCC>

@@ -71,6 +71,7 @@ private:
 
 private slots:
 	void useTabsChanged();
+	void themeChanged();
     void chooseTempDirectory();
 };
 

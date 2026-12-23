@@ -19,6 +19,7 @@
  */
 
 #include "SettingsDialog.h"
+#include "src/common/helper/PopTheme.h"
 
 SettingsDialog::SettingsDialog(
 		const QList<CaptureModes> &captureModes,
@@ -32,7 +33,7 @@ SettingsDialog::SettingsDialog(
 	QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint),
 	mOkButton(new QPushButton),
 	mCancelButton(new QPushButton),
-	mTreeWidget(new QTreeWidget),
+	mTreeWidget(new QTreeWidget(this)),
 	mStackedLayout(new QStackedLayout),
 	mConfig(config),
 	mScaledSizeProvider(scaledSizeProvider),
@@ -108,6 +109,7 @@ void SettingsDialog::saveSettings()
 void SettingsDialog::initGui()
 {
 	mOkButton->setText(tr("OK"));
+	mOkButton->setObjectName(PopTheme::primaryButtonName());
 	connect(mOkButton, &QPushButton::clicked, this, &SettingsDialog::okClicked);
 
 	mCancelButton->setText(tr("Cancel"));
@@ -134,6 +136,9 @@ void SettingsDialog::initGui()
 	mStackedLayout->addWidget(mActionsSettings);
 	mStackedLayout->addWidget(mPluginsSettings);
 	mStackedLayout->addWidget(mEmptyWidget);
+
+	// The row height depends on the style sheet and is calculated when the items are added
+	mTreeWidget->ensurePolished();
 
 	auto application = new QTreeWidgetItem(mTreeWidget, { tr("Application") });
 	auto saver = new QTreeWidgetItem(application, { tr("Saver") });
@@ -175,8 +180,10 @@ void SettingsDialog::initGui()
 	mTreeWidget->addTopLevelItem(actions);
 	mTreeWidget->addTopLevelItem(plugins);
 	mTreeWidget->setHeaderHidden(true);
+	mTreeWidget->setUniformRowHeights(true);
 	mNavigatorItems[0]->setSelected(true);
-	mTreeWidget->setFixedWidth(mTreeWidget->minimumSizeHint().width() + mScaledSizeProvider->scaledWidth(100));
+	auto extraTreeWidth = PopTheme::isActive() ? 125 : 100;
+	mTreeWidget->setFixedWidth(mTreeWidget->minimumSizeHint().width() + mScaledSizeProvider->scaledWidth(extraTreeWidth));
 	mTreeWidget->expandAll();
 
 	mSearchSettingsLineEdit->setPlaceholderText(tr("Search Settings..."));
@@ -194,6 +201,13 @@ void SettingsDialog::initGui()
 	auto mainLayout = new QVBoxLayout();
 	mainLayout->addLayout(listAndStackLayout);
 	mainLayout->addLayout(buttonLayout);
+
+	if (PopTheme::isActive()) {
+		mainLayout->setContentsMargins(16, 16, 16, 16);
+		mainLayout->setSpacing(14);
+		listAndStackLayout->setSpacing(18);
+		settingsNavigationLayout->setSpacing(10);
+	}
 
 	setLayout(mainLayout);
 }

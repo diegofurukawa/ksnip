@@ -18,9 +18,16 @@
  */
 
 #include "ThemeHelper.h"
+#include "PopTheme.h"
 
 #ifdef Q_OS_WIN
 #include "WindowsThemeHelper.h"
+#endif
+
+#if defined(UNIX_X11)
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusVariant>
 #endif
 
 #include <QStyle>
@@ -28,38 +35,96 @@
 
 void ThemeHelper::apply(Theme theme, const QString &applicationStyle, QApplication &app)
 {
-	auto effectiveTheme = theme;
+	auto prefersDark = theme == Theme::System || theme == Theme::Classic ? systemPrefersDark() : std::nullopt;
+	auto dark = isDark(theme, prefersDark, app.palette());
 
 #ifdef Q_OS_WIN
-	// Windows exposes its application color scheme through the registry, so
-	// the System theme can follow the OS dark mode setting here.
-	if (theme == Theme::System && WindowsThemeHelper::systemUsesDarkTheme()) {
-		effectiveTheme = Theme::Dark;
-	}
-
 	// The Windows window frame is drawn by the window manager and does not
 	// follow the application palette, so the immersive dark mode attribute has
 	// to be set on every top level window explicitly.
-	app.installEventFilter(new WindowsThemeHelper(effectiveTheme == Theme::Dark, &app));
+	app.installEventFilter(new WindowsThemeHelper(dark, &app));
 #endif
 
-	switch (effectiveTheme) {
-		case Theme::Dark:
-			app.setStyle(QStyleFactory::create(QLatin1String("Fusion")));
-			app.setPalette(darkFusionPalette());
-			break;
-		case Theme::Light:
-			app.setStyle(QStyleFactory::create(QLatin1String("Fusion")));
-			app.setPalette(app.style()->standardPalette());
-			break;
-		default:
-			// System theme: keep the platform provided color scheme and the
-			// user selected application style.
-			app.setStyle(applicationStyle);
-			break;
+	if (theme == Theme::Classic) {
+		applyClassic(applicationStyle, app);
+	} else {
+		PopTheme::apply(dark, app);
 	}
 }
 
+bool ThemeHelper::isDark(Theme theme, const std::optional<bool> &systemPrefersDark, const QPalette &platformPalette)
+{
+	switch (theme) {
+		case Theme::Dark:
+			return true;
+		case Theme::Light:
+			return false;
+		default:
+			return systemPrefersDark.value_or(platformPalette.color(QPalette::Window).lightness() < 128);
+	}
+}
+
+/*
+ * Color scheme as defined by the XDG desktop portal: 0 is no preference, 1 is
+ * dark and 2 is light.
+ */
+std::optional<bool> ThemeHelper::prefersDark(const QVariant &portalColorScheme)
+{
+	auto isNumber = false;
+	auto colorScheme = portalColorScheme.toUInt(&isNumber);
+	if (!isNumber || colorScheme < 1 || colorScheme > 2) {
+		return std::nullopt;
+	}
+	return colorScheme == 1;
+}
+
+std::optional<bool> ThemeHelper::systemPrefersDark()
+{
+#if defined(Q_OS_WIN)
+	return WindowsThemeHelper::systemUsesDarkTheme();
+#elif defined(UNIX_X11)
+	auto message = QDBusMessage::createMethodCall(
+			QLatin1String("org.freedesktop.portal.Desktop"),
+			QLatin1String("/org/freedesktop/portal/desktop"),
+			QLatin1String("org.freedesktop.portal.Settings"),
+			QLatin1String("Read"));
+	message << QLatin1String("org.freedesktop.appearance") << QLatin1String("color-scheme");
+
+	// The portal might have to be started first when ksnip runs on login
+	const auto timeoutInMs = 2000;
+	auto reply = QDBusConnection::sessionBus().call(message, QDBus::Block, timeoutInMs);
+	if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) {
+		return std::nullopt;
+	}
+
+	// The portal wraps the value in more than one variant
+	auto value = reply.arguments().first();
+	while (value.userType() == qMetaTypeId<QDBusVariant>()) {
+		value = value.value<QDBusVariant>().variant();
+	}
+	return prefersDark(value);
+#else
+	return std::nullopt;
+#endif
+}
+
+/*
+ * Keeps the platform provided color scheme and the user selected application
+ * style.
+ */
+void ThemeHelper::applyClassic(const QString &applicationStyle, QApplication &app)
+{
+#ifdef Q_OS_WIN
+	if (WindowsThemeHelper::systemUsesDarkTheme()) {
+		app.setStyle(QStyleFactory::create(QLatin1String("Fusion")));
+		app.setPalette(darkFusionPalette());
+		return;
+	}
+#endif
+	app.setStyle(applicationStyle);
+}
+
+#ifdef Q_OS_WIN
 QPalette ThemeHelper::darkFusionPalette()
 {
 	QPalette darkPalette;
@@ -85,3 +150,4 @@ QPalette ThemeHelper::darkFusionPalette()
 	darkPalette.setColor(QPalette::Disabled, QPalette::HighlightedText, QColor(127, 127, 127));
 	return darkPalette;
 }
+#endif

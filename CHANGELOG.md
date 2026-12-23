@@ -10,6 +10,10 @@
 * New: Repeat last capture.
 * New: Filename wildcard @ for random characters.
 * New: Shortcuts for Save All (CTRL + SHIFT + S), Delete (CTRL + DEL) and Open Directory (CTRL + SHIFT + O).
+* New: Application look based on the Pop!_OS theme in dark and light, the System theme follows the color scheme of the desktop.
+* New: Classic theme that keeps the previous look and the selected Application Style.
+* Changed: Redesigned icons, tabs and Settings window. Undo, Redo and Crop show only icons in the toolbar.
+* Changed: Application Style is used only by the Classic theme.
 * Changed: Save As shortcut is now ALT + S.
 * Fixed: Save All with overwrite enabled could write several captures into the same file.
 

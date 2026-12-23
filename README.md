@@ -19,6 +19,11 @@ Este repositório não é o projeto oficial. Os pacotes e as lojas do ksnip ofic
 * Perfil FastStone, baseado na tecla Print, em `Opções > Configurações > Teclas de Atalho`.
 * Alerta para atalhos repetidos e aviso quando um atalho não pôde ser registrado.
 
+**Visual**
+* Aparência baseada no tema do Pop!_OS, nas versões escura e clara. O tema "Sistema" segue a preferência do desktop.
+* Ícones redesenhados, barra principal mais enxuta com a ação "Nova" em destaque, e novas abas e janela de Configurações.
+* O tema "Clássico", em `Opções > Configurações > Aplicação`, mantém as cores e os controles anteriores.
+
 **Captura e arquivos**
 * Repetir a última captura pelo menu, pelo ícone da bandeja ou por atalho.
 * Curinga `@` no nome do arquivo, que gera caracteres aleatórios.
