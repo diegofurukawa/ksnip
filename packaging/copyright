@@ -1,0 +1,20 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ksnip
+Source: https://github.com/diegofurukawa/ksnip
+Comment: Modified version of ksnip, https://github.com/ksnip/ksnip.
+ The program is statically linked with kImageAnnotator 0.7.1 and kColorPicker 0.3.1.
+ The AppImage also contains the Qt 5 libraries of Ubuntu 22.04, licensed under LGPL-3,
+ with sources at https://packages.ubuntu.com/jammy/qtbase5-dev.
+
+Files: *
+Copyright: Damir Porobic and the ksnip contributors
+License: GPL-2+
+ On Debian systems, the full text of the GNU General Public License version 2
+ can be found in the file /usr/share/common-licenses/GPL-2.
+
+Files: kImageAnnotator kColorPicker
+Copyright: Damir Porobic and contributors
+License: LGPL-3+
+ Sources: https://github.com/ksnip/kImageAnnotator and https://github.com/ksnip/kColorPicker.
+ On Debian systems, the full text of the GNU Lesser General Public License version 3
+ can be found in the file /usr/share/common-licenses/LGPL-3.

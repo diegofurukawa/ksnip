@@ -8,6 +8,38 @@ Este repositório não é o projeto oficial. Os pacotes e as lojas do ksnip ofic
 
 ![Editor do ksnip no tema escuro, com três abas e anotações sobre uma imagem](docs/ksnip.png)
 
+## Instalação
+
+Baixe o arquivo da versão mais recente em [Releases](https://github.com/diegofurukawa/ksnip/releases/latest).
+Os pacotes são para computadores de 64 bits (x86_64).
+
+### Pop!_OS e Ubuntu 22.04: arquivo `.deb`
+
+Abra o arquivo com dois cliques e clique em Instalar, ou use o terminal na pasta do download:
+
+```
+sudo apt install ./ksnip_*_amd64.deb
+```
+
+Ele substitui o ksnip oficial, se estiver instalado, e mantém suas configurações.
+O pacote também foi testado no Ubuntu 24.04 e no Debian 12. Para remover: `sudo apt remove ksnip`.
+
+### Outras distribuições: AppImage
+
+Não precisa instalar. Nas propriedades do arquivo, permita a execução como programa e abra com dois cliques, ou:
+
+```
+chmod +x ksnip-*-x86_64.AppImage
+./ksnip-*-x86_64.AppImage
+```
+
+Testado no Ubuntu 22.04 e 24.04, no Debian 12 e no Fedora 45. Sistemas anteriores ao Ubuntu 22.04 não são compatíveis.
+
+### Atualizar
+
+Não há atualização automática. Baixe a versão nova e instale por cima, ou substitua o AppImage.
+Feche o ksnip pelo menu `Arquivo > Sair` antes de abrir a versão nova.
+
 ## O que muda em relação ao original
 
 **Abas: capturar agora, salvar depois**
@@ -78,53 +110,31 @@ Em `Opções > Configurações > Aplicação > Salvar`, o nome aceita estes curi
 
 Usado junto com `@`, o contador `#` sempre começa em 1.
 
-## Compilar no Ubuntu 22.04 e derivados
+## Compilar e publicar
 
-Esta versão não tem pacotes prontos. Os passos abaixo usam Qt 5.
+### Gerar os pacotes
 
-**1. Dependências**
-
-```
-sudo apt install git g++ cmake extra-cmake-modules qtbase5-dev qtbase5-private-dev \
-  libqt5svg5-dev libqt5x11extras5-dev qttools5-dev qttools5-dev-tools \
-  libx11-dev libxext-dev libxcb-xfixes0-dev
-```
-
-**2. kColorPicker e kImageAnnotator**
-
-O ksnip exige kImageAnnotator 0.7.1 ou mais recente; o pacote do Ubuntu 22.04 é antigo demais.
-
-```
-git clone --depth 1 --branch v0.3.1 https://github.com/ksnip/kColorPicker
-cmake -S kColorPicker -B kColorPicker/build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLE=OFF
-cmake --build kColorPicker/build
-sudo cmake --install kColorPicker/build
-
-git clone --depth 1 --branch v0.7.1 https://github.com/ksnip/kImageAnnotator
-cmake -S kImageAnnotator -B kImageAnnotator/build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLE=OFF
-cmake --build kImageAnnotator/build
-sudo cmake --install kImageAnnotator/build
-```
-
-**3. ksnip**
+Só é preciso ter o Docker. O comando compila, roda os testes e deixa o `.deb` e o AppImage em `build/packages`:
 
 ```
 git clone https://github.com/diegofurukawa/ksnip
 cd ksnip
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-sudo cmake --install build
+packaging/build.sh mod1
 ```
 
-### Testes
+`mod1` é o sufixo da versão. As dependências e versões usadas estão no [Dockerfile](packaging/Dockerfile), que também
+serve de referência para compilar sem Docker.
 
-Instale também `libgtest-dev` e `libgmock-dev`.
+### Publicar uma versão
+
+Uma tag com a versão do projeto e um sufixo faz o GitHub compilar, testar e publicar os pacotes na página Releases:
 
 ```
-cmake -S . -B build -DBUILD_TESTS=ON
-cmake --build build
-QT_QPA_PLATFORM=offscreen ctest --test-dir build/tests --output-on-failure
+git tag v1.11.0-mod2
+git push origin v1.11.0-mod2
 ```
+
+Para apenas conferir se os pacotes são gerados, use `Actions > Release > Run workflow`. Nada é publicado nesse caso.
 
 As mudanças foram compiladas e testadas no Linux com X11 e Qt 5. Windows, macOS, Wayland e Qt 6 não foram testados.
 

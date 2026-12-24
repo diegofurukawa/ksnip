@@ -1,0 +1,68 @@
+name: Release
+
+# A tag like v1.11.0-mod1 publishes a release. A manual run only creates the packages.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get version suffix
+        id: version
+        run: |
+          suffix=dev
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            project="$(sed -n 's/^project(ksnip .*VERSION \([0-9.]*\)).*/\1/p' CMakeLists.txt)"
+            if [[ "$GITHUB_REF_NAME" != "v$project-"* ]]; then
+              echo "::error::The tag has to be v$project-SUFFIX, e.g. v$project-mod1"
+              exit 1
+            fi
+            suffix="${GITHUB_REF_NAME#"v$project-"}"
+          fi
+          echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
+
+      - name: Build, test and package
+        env:
+          SUFFIX: ${{ steps.version.outputs.suffix }}
+        run: packaging/build.sh "$SUFFIX"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: build/packages/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'NOTES'
+          **Pop!_OS e Ubuntu 22.04:** baixe o arquivo `.deb` e abra com dois cliques.
+          **Outras distribuições Linux (x86_64):** baixe o `.AppImage`, marque como executável e abra.
+
+          As instruções completas estão no README. `SHA256SUMS` permite conferir os arquivos baixados.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" packages/* --verify-tag \
+            --title "ksnip ${GITHUB_REF_NAME#v}" --notes-file notes.md

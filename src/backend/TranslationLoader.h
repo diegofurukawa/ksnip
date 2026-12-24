@@ -33,15 +33,12 @@ public:
     explicit TranslationLoader(const QSharedPointer<ILogger> &logger);
     ~TranslationLoader() = default;
     void load(const QApplication &app) override;
+    static QStringList searchPaths(const QString &path, const QString &applicationDirPath);
 
 private:
 	QSharedPointer<ILogger> mLogger;
 
-	bool loadTranslationFromAbsolutePath(QTranslator *translator, const QString &path, const QString &applicationName);
-	bool loadTranslationFromRelativePath(QTranslator *translator, const QString &path, const QString &applicationName);
-	bool loadTranslationForAppImage(QTranslator *translator, const QString &path, const QString &applicationName);
 	bool loadTranslation(QTranslator *translator, const QString &path, const QString &applicationName);
-	bool loadTranslationForSnap(QTranslator *translator, const QString &path, const QString &applicationName);
 	void loadTranslations(const QApplication &app, QTranslator *translator, QString &path, const QString &applicationName);
 };
 

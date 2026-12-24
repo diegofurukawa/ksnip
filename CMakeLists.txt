@@ -13,6 +13,9 @@ set(KSNIP_VERSION "${PROJECT_VERSION}${KSNIP_VERSION_SUFIX}")
 
 include(GNUInstallDirs)
 
+set(KIMAGEANNOTATOR_BUNDLED_TRANSLATIONS "" CACHE PATH "Install the kImageAnnotator translations of this directory together with ksnip")
+option(CREATE_DEB_PACKAGE "Configure CPack for creating a Debian package" OFF)
+
 if (WIN32)
 	set(KSNIP_LANG_INSTALL_DIR "translations")
 	set(KIMAGEANNOTATOR_LANG_INSTALL_DIR "translations")
@@ -22,6 +25,10 @@ elseif (APPLE)
 elseif (UNIX)
 	set(KSNIP_LANG_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATAROOTDIR}/ksnip/translations")
 	set(KIMAGEANNOTATOR_LANG_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DATAROOTDIR}/kImageAnnotator/translations")
+	if (KIMAGEANNOTATOR_BUNDLED_TRANSLATIONS)
+		# Not in the directory of kImageAnnotator, which belongs to another package
+		set(KIMAGEANNOTATOR_LANG_INSTALL_DIR "${KSNIP_LANG_INSTALL_DIR}")
+	endif ()
 endif ()
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
@@ -119,3 +126,7 @@ if (BUILD_TESTS)
 
 	add_subdirectory(tests)
 endif (BUILD_TESTS)
+
+if (CREATE_DEB_PACKAGE)
+	include(packaging/CPackDeb.cmake)
+endif ()

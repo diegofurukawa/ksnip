@@ -14,7 +14,9 @@
 * New: Classic theme that keeps the previous look and the selected Application Style.
 * Changed: Redesigned icons, tabs and Settings window. Undo, Redo and Crop show only icons in the toolbar.
 * Changed: Application Style is used only by the Classic theme.
+* New: Debian package and AppImage, created and published by GitHub Actions.
 * Changed: Save As shortcut is now ALT + S.
+* Fixed: AppImage loaded the translations of another ksnip version installed on the system.
 * Fixed: Save All with overwrite enabled could write several captures into the same file.
 
 * Fixed: Cannot compile from source, kImageAnnotatorConfig not found despite being built and installed. ([#1027](https://github.com/ksnip/ksnip/issues/1027))

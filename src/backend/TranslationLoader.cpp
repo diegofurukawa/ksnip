@@ -39,50 +39,29 @@ void TranslationLoader::load(const QApplication &app)
 
 void TranslationLoader::loadTranslations(const QApplication &app, QTranslator *translator, QString &path, const QString &applicationName)
 {
-	auto translationSuccessfullyLoaded = loadTranslationFromAbsolutePath(translator, path, applicationName);
-
-	if (!translationSuccessfullyLoaded) {
-		translationSuccessfullyLoaded = loadTranslationFromRelativePath(translator, path, applicationName);
+	for (const auto &searchPath : searchPaths(path, QCoreApplication::applicationDirPath())) {
+		if (loadTranslation(translator, searchPath, applicationName)) {
+			app.installTranslator(translator);
+			return;
+		}
 	}
 
-	// Translation loading for AppImage
-	if (!translationSuccessfullyLoaded) {
-	    translationSuccessfullyLoaded = loadTranslationForAppImage(translator, path, applicationName);
-	}
-
-	// Translation loading for Snap
-	if (!translationSuccessfullyLoaded) {
-		translationSuccessfullyLoaded = loadTranslationForSnap(translator, path, applicationName);
-	}
-
-	if (translationSuccessfullyLoaded) {
-	    app.installTranslator(translator);  
-	} else {
-	    qWarning("Unable to find any translation files for %s.", qPrintable(applicationName));
-	}
+	qWarning("Unable to find any translation files for %s.", qPrintable(applicationName));
 }
 
-bool TranslationLoader::loadTranslationFromAbsolutePath(QTranslator *translator, const QString &path, const QString &applicationName)
+/*
+ * The AppImage path has to be first, otherwise an AppImage would load the
+ * translations of another ksnip version installed on the system. It is the same
+ * as the absolute path when ksnip itself is installed under /usr.
+ */
+QStringList TranslationLoader::searchPaths(const QString &path, const QString &applicationDirPath)
 {
-	return loadTranslation(translator, path, applicationName);
-}
-
-bool TranslationLoader::loadTranslationFromRelativePath(QTranslator *translator, const QString &path, const QString &applicationName)
-{
-	auto relativePathToAppDir = QCoreApplication::applicationDirPath() + QLatin1String("/");
-	return loadTranslation(translator, relativePathToAppDir + path, applicationName);
-}
-
-bool TranslationLoader::loadTranslationForAppImage(QTranslator *translator, const QString &path, const QString &applicationName)
-{
-    auto relativePathToAppDir = QCoreApplication::applicationDirPath() + QLatin1String("/../..");
-    return loadTranslation(translator, relativePathToAppDir + path, applicationName);
-}
-
-bool TranslationLoader::loadTranslationForSnap(QTranslator *translator, const QString &path, const QString &applicationName)
-{
-	auto relativePathToSnapVersionDir = QCoreApplication::applicationDirPath() + QLatin1String("/..");
-	return loadTranslation(translator, relativePathToSnapVersionDir + path, applicationName);
+	return {
+		applicationDirPath + QLatin1String("/../..") + path,
+		path,
+		applicationDirPath + QLatin1String("/") + path,
+		applicationDirPath + QLatin1String("/..") + path	// Snap
+	};
 }
 
 bool TranslationLoader::loadTranslation(QTranslator *translator, const QString &path, const QString &applicationName)
