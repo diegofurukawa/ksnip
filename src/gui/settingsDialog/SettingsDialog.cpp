@@ -29,6 +29,7 @@ SettingsDialog::SettingsDialog(
 		const QSharedPointer<IFileDialogService> &fileDialogService,
 		const QSharedPointer<IPlatformChecker> &platformChecker,
 		const QSharedPointer<IPluginFinder> &pluginFinder,
+		const QList<QKeySequence> &reservedShortcuts,
 		QWidget *parent) :
 	QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint),
 	mOkButton(new QPushButton),
@@ -45,6 +46,7 @@ SettingsDialog::SettingsDialog(
 	mScriptUploaderSettings(new ScriptUploaderSettings(mConfig, fileDialogService)),
 	mAnnotationSettings(new AnnotationSettings(mConfig, mScaledSizeProvider)),
 	mHotKeySettings(new HotKeySettings(captureModes, platformChecker, mConfig)),
+	mEditorHotKeySettings(new EditorHotKeySettings(reservedShortcuts, platformChecker, mConfig)),
 	mUploaderSettings(new UploaderSettings(mConfig)),
 	mSaverSettings(new SaverSettings(mConfig, fileDialogService)),
 	mStickerSettings(new StickerSettings(mConfig, directoryPathProvider)),
@@ -76,6 +78,7 @@ SettingsDialog::~SettingsDialog()
 	delete mImgurUploaderSettings;
 	delete mAnnotationSettings;
 	delete mHotKeySettings;
+	delete mEditorHotKeySettings;
 	delete mUploaderSettings;
 	delete mSaverSettings;
 	delete mStickerSettings;
@@ -96,6 +99,7 @@ void SettingsDialog::saveSettings()
 	mScriptUploaderSettings->saveSettings();
 	mAnnotationSettings->saveSettings();
 	mHotKeySettings->saveSettings();
+	mEditorHotKeySettings->saveSettings();
 	mSaverSettings->saveSettings();
 	mStickerSettings->saveSettings();
 	mTrayIconSettings->saveSettings();
@@ -133,6 +137,7 @@ void SettingsDialog::initGui()
 	mStackedLayout->addWidget(mStickerSettings);
 	mStackedLayout->addWidget(mWatermarkSettings);
 	mStackedLayout->addWidget(mHotKeySettings);
+	mStackedLayout->addWidget(mEditorHotKeySettings);
 	mStackedLayout->addWidget(mActionsSettings);
 	mStackedLayout->addWidget(mPluginsSettings);
 	mStackedLayout->addWidget(mEmptyWidget);
@@ -153,6 +158,7 @@ void SettingsDialog::initGui()
 	auto stickers = new QTreeWidgetItem(annotator, { tr("Stickers") });
 	auto watermark = new QTreeWidgetItem(annotator, { tr("Watermark") });
 	auto hotkeys = new QTreeWidgetItem(mTreeWidget, { tr("HotKeys") });
+	auto editorHotkeys = new QTreeWidgetItem(hotkeys, { tr("Editor") });
 	auto actions = new QTreeWidgetItem(mTreeWidget, { tr("Actions") });
 	auto plugins = new QTreeWidgetItem(mTreeWidget, { tr("Plugins") });
 
@@ -169,6 +175,7 @@ void SettingsDialog::initGui()
 	mNavigatorItems.append(stickers);
 	mNavigatorItems.append(watermark);
 	mNavigatorItems.append(hotkeys);
+	mNavigatorItems.append(editorHotkeys);
 	mNavigatorItems.append(actions);
 	mNavigatorItems.append(plugins);
 

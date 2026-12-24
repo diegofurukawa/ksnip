@@ -86,6 +86,7 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/gui/clipboard/ClipboardAdapter.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/clipboard/IClipboard.h
 	${CMAKE_SOURCE_DIR}/src/gui/imageAnnotator/KImageAnnotatorAdapter.cpp
+	${CMAKE_SOURCE_DIR}/src/gui/imageAnnotator/ImageAreaSelector.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/imageAnnotator/IImageAnnotator.h
 	${CMAKE_SOURCE_DIR}/src/gui/desktopService/DesktopServiceAdapter.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/fileService/FileService.cpp
@@ -108,6 +109,7 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/gui/settingsDialog/ApplicationSettings.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/settingsDialog/ImageGrabberSettings.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/settingsDialog/HotKeySettings.cpp
+	${CMAKE_SOURCE_DIR}/src/gui/settingsDialog/EditorHotKeySettings.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/settingsDialog/SaverSettings.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/settingsDialog/StickerSettings.cpp
 	${CMAKE_SOURCE_DIR}/src/gui/settingsDialog/SnippingAreaSettings.cpp

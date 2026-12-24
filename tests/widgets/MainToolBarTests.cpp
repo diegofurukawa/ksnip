@@ -82,4 +82,18 @@ void MainToolBarTests::ToolTips_Should_ContainNameAndShortcut()
 	}
 }
 
+void MainToolBarTests::SetCopyShortcut_Should_ReplaceShortcutInToolTip()
+{
+	ToolBarFixture fixture;
+	auto action = fixture.toolBar.copyToClipboardAction();
+
+	fixture.toolBar.setCopyShortcut(QKeySequence(Qt::CTRL | Qt::Key_K));
+	QCOMPARE(action->shortcut(), QKeySequence(Qt::CTRL | Qt::Key_K));
+	QCOMPARE(action->toolTip().count(QLatin1String("(")), 1);
+	QVERIFY(action->toolTip().contains(QLatin1String("Ctrl+K")));
+
+	fixture.toolBar.setCopyShortcut(QKeySequence());
+	QVERIFY(!action->toolTip().contains(QLatin1String("(")));
+}
+
 TEST_MAIN(MainToolBarTests)

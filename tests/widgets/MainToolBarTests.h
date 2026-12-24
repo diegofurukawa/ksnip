@@ -29,6 +29,7 @@ private slots:
 	void IsCollapsed_Should_FollowSetCollapsed();
 	void IsCollapsed_Should_NotDependOnSize();
 	void ToolTips_Should_ContainNameAndShortcut();
+	void SetCopyShortcut_Should_ReplaceShortcutInToolTip();
 };
 
 #endif //KSNIP_MAINTOOLBARTESTS_H

@@ -88,6 +88,12 @@ configurações de teclado antes de usá-los no ksnip, pois o aviso de atalho oc
 
 | Comando | Atalho |
 |---|---|
+| Selecionar tudo | `Ctrl+A` |
+| Selecionar área | `Ctrl+Shift+A` |
+| Recortar a seleção | `Ctrl+X` |
+| Copiar a seleção, ou a imagem inteira | `Ctrl+C` |
+| Colar em nova aba | `Ctrl+V` |
+| Colar na imagem atual | `Ctrl+Shift+V` |
 | Salvar | `Ctrl+S` |
 | Salvar como (no original, `Ctrl+Shift+S`) | `Alt+S` |
 | Salvar tudo | `Ctrl+Shift+S` |
@@ -95,6 +101,8 @@ configurações de teclado antes de usá-los no ksnip, pois o aviso de atalho oc
 | Fechar abas salvas | `Ctrl+Shift+W` |
 | Abrir pasta | `Ctrl+Shift+O` |
 | Excluir arquivo | `Ctrl+Del` |
+
+Os seis primeiros podem ser alterados em `Opções > Configurações > Teclas de Atalho > Editor`.
 
 ## Nome dos arquivos
 

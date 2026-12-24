@@ -20,17 +20,21 @@
 #include "KImageAnnotatorAdapter.h"
 
 KImageAnnotatorAdapter::KImageAnnotatorAdapter() :
-	mKImageAnnotator(new KImageAnnotator)
+	mKImageAnnotator(new KImageAnnotator),
+	mAreaSelector(new ImageAreaSelector(mKImageAnnotator)),
+	mCanvasColor(Qt::white)
 {
 	connect(mKImageAnnotator, &KImageAnnotator::imageChanged, this, &KImageAnnotatorAdapter::imageChanged);
 	connect(mKImageAnnotator, &KImageAnnotator::currentTabChanged, this, &KImageAnnotatorAdapter::currentTabChanged);
 	connect(mKImageAnnotator, &KImageAnnotator::tabCloseRequested, this, &KImageAnnotatorAdapter::tabCloseRequested);
 	connect(mKImageAnnotator, &KImageAnnotator::tabMoved, this, &KImageAnnotatorAdapter::tabMoved);
 	connect(mKImageAnnotator, &KImageAnnotator::tabContextMenuOpened, this, &KImageAnnotatorAdapter::tabContextMenuOpened);
+	connect(mAreaSelector, &ImageAreaSelector::selectionChanged, this, &KImageAnnotatorAdapter::selectionChanged);
 }
 
 KImageAnnotatorAdapter::~KImageAnnotatorAdapter()
 {
+	delete mAreaSelector;
 	delete mKImageAnnotator;
 }
 
@@ -186,10 +190,49 @@ void KImageAnnotatorAdapter::showCutter()
 
 void KImageAnnotatorAdapter::setCanvasColor(const QColor &color)
 {
+	mCanvasColor = color;
 	mKImageAnnotator->setCanvasColor(color);
 }
 
 void KImageAnnotatorAdapter::setControlsWidgetVisible(bool isVisible)
 {
 	mKImageAnnotator->setControlsWidgetVisible(isVisible);
+}
+
+bool KImageAnnotatorAdapter::hasSelection() const
+{
+	return mAreaSelector->hasSelection();
+}
+
+QImage KImageAnnotatorAdapter::selectedImage() const
+{
+	auto image = mKImageAnnotator->image(); // Removes also the handles of the selected annotations
+	return mAreaSelector->isEverythingSelected() ? image : mAreaSelector->selectedImage(mCanvasColor);
+}
+
+void KImageAnnotatorAdapter::selectAll()
+{
+	mAreaSelector->selectAll();
+}
+
+void KImageAnnotatorAdapter::startAreaSelection()
+{
+	mAreaSelector->startAreaSelection();
+}
+
+void KImageAnnotatorAdapter::eraseSelection()
+{
+	if (!hasSelection()) {
+		return;
+	}
+
+	auto rect = mAreaSelector->selectedRect();
+	auto color = mCanvasColor.alpha() == 0 ? QColor(Qt::white) : mCanvasColor;
+	color.setAlpha(255); // The erased content would be visible through a transparent color
+	QPixmap pixmap(rect.size().toSize());
+	pixmap.fill(color);
+
+	// kImageAnnotator can't change the pixels of the image, covering them can be undone like any annotation
+	mAreaSelector->insertWithoutShadow([&]() { mKImageAnnotator->insertImageItem(rect.topLeft(), pixmap); });
+	mAreaSelector->clear();
 }

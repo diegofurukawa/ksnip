@@ -345,6 +345,26 @@ public:
 	QKeySequence repeatLastCaptureHotKey() const override;
 	void setRepeatLastCaptureHotKey(const QKeySequence &keySequence) override;
 
+	// Editor HotKeys
+
+	QKeySequence copyHotKey() const override;
+	void setCopyHotKey(const QKeySequence &keySequence) override;
+
+	QKeySequence cutHotKey() const override;
+	void setCutHotKey(const QKeySequence &keySequence) override;
+
+	QKeySequence pasteHotKey() const override;
+	void setPasteHotKey(const QKeySequence &keySequence) override;
+
+	QKeySequence pasteEmbeddedHotKey() const override;
+	void setPasteEmbeddedHotKey(const QKeySequence &keySequence) override;
+
+	QKeySequence selectAllHotKey() const override;
+	void setSelectAllHotKey(const QKeySequence &keySequence) override;
+
+	QKeySequence selectAreaHotKey() const override;
+	void setSelectAreaHotKey(const QKeySequence &keySequence) override;
+
 	// Actions
 
 	QList<Action> actions() override;

@@ -14,8 +14,12 @@
 * New: Classic theme that keeps the previous look and the selected Application Style.
 * Changed: Redesigned icons, tabs and Settings window. Undo, Redo and Crop show only icons in the toolbar.
 * Changed: Application Style is used only by the Classic theme.
+* New: Select the whole image or an area of it to cut or copy only the selection.
+* New: Configurable hotkeys for Select All, Select Area, Cut, Copy, Paste and Paste Embedded.
+* Changed: The previous Cut, which removes a strip of the image, is now called Remove Strip.
 * New: Debian package and AppImage, created and published by GitHub Actions.
 * Changed: Save As shortcut is now ALT + S.
+* Fixed: A minimized main window could hide again right after a capture instead of coming to the front.
 * Fixed: AppImage loaded the translations of another ksnip version installed on the system.
 * Fixed: Save All with overwrite enabled could write several captures into the same file.
 

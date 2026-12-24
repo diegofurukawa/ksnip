@@ -35,11 +35,22 @@ struct HotKeyProfile
 	QKeySequence repeatLastCapture;
 };
 
+struct EditorHotKeys
+{
+	QKeySequence copy;
+	QKeySequence cut;
+	QKeySequence paste;
+	QKeySequence pasteEmbedded;
+	QKeySequence selectAll;
+	QKeySequence selectArea;
+};
+
 class HotKeyProfiles
 {
 public:
 	static HotKeyProfile ksnipDefaults();
 	static HotKeyProfile fastStone();
+	static EditorHotKeys editorDefaults();
 	static QList<QKeySequence> findDuplicates(const QList<QKeySequence> &keySequences);
 };
 

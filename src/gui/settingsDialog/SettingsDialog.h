@@ -31,6 +31,7 @@
 #include "ImageGrabberSettings.h"
 #include "SettingsFilter.h"
 #include "HotKeySettings.h"
+#include "EditorHotKeySettings.h"
 #include "SaverSettings.h"
 #include "StickerSettings.h"
 #include "TrayIconSettings.h"
@@ -57,6 +58,7 @@ public:
 			const QSharedPointer<IFileDialogService> &fileDialogService,
 			const QSharedPointer<IPlatformChecker> &platformChecker,
 			const QSharedPointer<IPluginFinder> &pluginFinder,
+			const QList<QKeySequence> &reservedShortcuts,
 			QWidget *parent);
 	~SettingsDialog() override;
 
@@ -72,6 +74,7 @@ private:
 	ImgurUploaderSettings *mImgurUploaderSettings;
 	ScriptUploaderSettings *mScriptUploaderSettings;
 	HotKeySettings *mHotKeySettings;
+	EditorHotKeySettings *mEditorHotKeySettings;
 	AnnotationSettings *mAnnotationSettings;
 	UploaderSettings *mUploaderSettings;
 	SaverSettings *mSaverSettings;

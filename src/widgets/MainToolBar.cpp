@@ -179,6 +179,13 @@ void MainToolBar::setCropEnabled(bool enabled)
     mCropAction->setEnabled(enabled);
 }
 
+void MainToolBar::setCopyShortcut(const QKeySequence &shortcut)
+{
+    mCopyAction->setShortcut(shortcut);
+    mCopyAction->setToolTip(tr("Copy Screen Capture to clipboard"));
+    addShortcutToToolTip(mCopyAction);
+}
+
 QAction *MainToolBar::newCaptureAction() const
 {
     return mNewCaptureAction;
@@ -233,5 +240,9 @@ void MainToolBar::showIconOnly(QToolButton *button)
 
 void MainToolBar::addShortcutToToolTip(QAction *action)
 {
+	if (action->shortcut().isEmpty()) {
+		return;
+	}
+
 	action->setToolTip(QString(QLatin1String("%1 (%2)")).arg(action->toolTip(), action->shortcut().toString(QKeySequence::NativeText)));
 }

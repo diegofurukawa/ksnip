@@ -27,6 +27,7 @@ class HotKeyProfilesTests : public QObject
 	Q_OBJECT
 private slots:
 	void Profiles_Should_NotContainDuplicates();
+	void EditorDefaults_Should_NotContainDuplicates();
 	void FastStone_Should_UsePrintKey();
 	void FindDuplicates_Should_ReturnEachDuplicateOnce_And_IgnoreEmpty();
 };

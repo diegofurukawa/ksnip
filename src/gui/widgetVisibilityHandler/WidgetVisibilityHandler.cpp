@@ -31,6 +31,7 @@ WidgetVisibilityHandler::WidgetVisibilityHandler(QWidget *widget) :
 
 void WidgetVisibilityHandler::hide()
 {
+	mRestoreTimer.invalidate();
 	mWidget->hide();
 
 	if(!mWindowStateChangeLock) {
@@ -40,13 +41,16 @@ void WidgetVisibilityHandler::hide()
 
 void WidgetVisibilityHandler::makeInvisible()
 {
+	mRestoreTimer.invalidate();
 	mWindowStateChangeLock = true;
 	setVisible(false);
 #if !defined(__APPLE__)
 	// On macOS minimizing is asynchronous and the minimize notification can arrive after the
 	// window has already been restored, which then hides the restored window (e.g. through the
 	// minimize to tray handling). The zero opacity set above is enough to hide it there.
-	mWidget->showMinimized();
+	if (mWidget->isVisible() && !mWidget->isMinimized()) { // Otherwise it is already out of sight and would be mapped again
+		mWidget->showMinimized();
+	}
 #endif
 }
 
@@ -57,6 +61,7 @@ void WidgetVisibilityHandler::show()
 
 void WidgetVisibilityHandler::minimize()
 {
+	mRestoreTimer.invalidate();
 	mWindowStateChangeLock = true;
 	mIsMinimized = true;
 	mWidget->showMinimized();
@@ -81,6 +86,7 @@ void WidgetVisibilityHandler::restoreState()
 
 void WidgetVisibilityHandler::enforceVisible()
 {
+	mRestoreTimer.start();
 	setVisible(true);
 	showWidget();
 	mIsHidden = false;
@@ -105,6 +111,14 @@ void WidgetVisibilityHandler::updateState()
 	}
 }
 
+bool WidgetVisibilityHandler::isRestoring() const
+{
+	// The window manager reports state changes asynchronously, the notification that the window was
+	// minimized for the capture can arrive after the window was already brought back.
+	const auto maxNotificationDelayInMs = 500;
+	return mRestoreTimer.isValid() && !mRestoreTimer.hasExpired(maxNotificationDelayInMs);
+}
+
 void WidgetVisibilityHandler::setVisible(bool isVisible)
 {
 	if(isVisible) {
@@ -117,9 +131,9 @@ void WidgetVisibilityHandler::setVisible(bool isVisible)
 void WidgetVisibilityHandler::showWidget()
 {
 	mWidget->setWindowState(getSelectedWindowState());
-	mWidget->activateWindow();
-	mWidget->raise();
 	mWidget->show();
+	mWidget->raise();
+	mWidget->activateWindow();
 }
 
 Qt::WindowState WidgetVisibilityHandler::getSelectedWindowState() const

@@ -117,6 +117,12 @@ public:
 	static QString windowUnderCursorHotKeyString();
 	static QString portalHotKeyString();
 	static QString repeatLastCaptureHotKeyString();
+	static QString copyHotKeyString();
+	static QString cutHotKeyString();
+	static QString pasteHotKeyString();
+	static QString pasteEmbeddedHotKeyString();
+	static QString selectAllHotKeyString();
+	static QString selectAreaHotKeyString();
 	static QString uploaderTypeString();
 	static QString canvasColorString();
 	static QString actionsString();

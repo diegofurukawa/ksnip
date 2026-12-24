@@ -23,6 +23,7 @@
 #include <kImageAnnotator/KImageAnnotator.h>
 
 #include "IImageAnnotator.h"
+#include "ImageAreaSelector.h"
 
 using kImageAnnotator::KImageAnnotator;
 
@@ -48,6 +49,8 @@ public:
 	void close() override;
 	bool isVisible() const override;
 	QWidget* widget() const override;
+	bool hasSelection() const override;
+	QImage selectedImage() const override;
 
 public slots:
 	void loadImage(const QPixmap &pixmap) override;
@@ -66,9 +69,14 @@ public slots:
 	void addTabContextMenuActions(const QList<QAction*> & actions) override;
 	void setCanvasColor(const QColor &color) override;
 	void setControlsWidgetVisible(bool isVisible) override;
+	void selectAll() override;
+	void startAreaSelection() override;
+	void eraseSelection() override;
 
 private:
 	KImageAnnotator *mKImageAnnotator;
+	ImageAreaSelector *mAreaSelector;
+	QColor mCanvasColor;
 };
 
 #endif //KSNIP_KIMAGEANNOTATORADAPTER_H

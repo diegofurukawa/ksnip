@@ -330,6 +330,26 @@ public:
 	MOCK_METHOD(QKeySequence, repeatLastCaptureHotKey, (), (const, override));
 	MOCK_METHOD(void, setRepeatLastCaptureHotKey, (const QKeySequence &keySequence), (override));
 
+	// Editor HotKeys
+
+	MOCK_METHOD(QKeySequence, copyHotKey, (), (const, override));
+	MOCK_METHOD(void, setCopyHotKey, (const QKeySequence &keySequence), (override));
+
+	MOCK_METHOD(QKeySequence, cutHotKey, (), (const, override));
+	MOCK_METHOD(void, setCutHotKey, (const QKeySequence &keySequence), (override));
+
+	MOCK_METHOD(QKeySequence, pasteHotKey, (), (const, override));
+	MOCK_METHOD(void, setPasteHotKey, (const QKeySequence &keySequence), (override));
+
+	MOCK_METHOD(QKeySequence, pasteEmbeddedHotKey, (), (const, override));
+	MOCK_METHOD(void, setPasteEmbeddedHotKey, (const QKeySequence &keySequence), (override));
+
+	MOCK_METHOD(QKeySequence, selectAllHotKey, (), (const, override));
+	MOCK_METHOD(void, setSelectAllHotKey, (const QKeySequence &keySequence), (override));
+
+	MOCK_METHOD(QKeySequence, selectAreaHotKey, (), (const, override));
+	MOCK_METHOD(void, setSelectAreaHotKey, (const QKeySequence &keySequence), (override));
+
 	// Actions
 
 	MOCK_METHOD(QList<Action>, actions, (), (override));

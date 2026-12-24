@@ -45,6 +45,7 @@ public:
     void setSaveActionEnabled(bool enabled);
     void setCopyActionEnabled(bool enabled);
     void setCropEnabled(bool enabled);
+    void setCopyShortcut(const QKeySequence &shortcut);
     QAction* newCaptureAction() const;
     QAction* saveAction() const;
     QAction* copyToClipboardAction() const;

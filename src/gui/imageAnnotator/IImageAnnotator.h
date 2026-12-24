@@ -46,6 +46,8 @@ public:
 	virtual void close() = 0;
 	virtual bool isVisible() const = 0;
 	virtual QWidget* widget() const = 0;
+	virtual bool hasSelection() const = 0;
+	virtual QImage selectedImage() const = 0;
 
 public slots:
 	virtual void loadImage(const QPixmap &pixmap) = 0;
@@ -64,6 +66,9 @@ public slots:
 	virtual void addTabContextMenuActions(const QList<QAction*> & actions) = 0;
 	virtual void setCanvasColor(const QColor &color) = 0;
 	virtual void setControlsWidgetVisible(bool isVisible) = 0;
+	virtual void selectAll() = 0;
+	virtual void startAreaSelection() = 0;
+	virtual void eraseSelection() = 0;
 
 signals:
 	void imageChanged() const;
@@ -71,6 +76,7 @@ signals:
 	void tabCloseRequested(int index) const;
 	void tabMoved(int fromIndex, int toIndex);
 	void tabContextMenuOpened(int index) const;
+	void selectionChanged(bool hasSelection) const;
 };
 
 

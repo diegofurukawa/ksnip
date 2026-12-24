@@ -341,6 +341,26 @@ public:
 	virtual QKeySequence repeatLastCaptureHotKey() const = 0;
 	virtual void setRepeatLastCaptureHotKey(const QKeySequence &keySequence) = 0;
 
+	// Editor HotKeys
+
+	virtual QKeySequence copyHotKey() const = 0;
+	virtual void setCopyHotKey(const QKeySequence &keySequence) = 0;
+
+	virtual QKeySequence cutHotKey() const = 0;
+	virtual void setCutHotKey(const QKeySequence &keySequence) = 0;
+
+	virtual QKeySequence pasteHotKey() const = 0;
+	virtual void setPasteHotKey(const QKeySequence &keySequence) = 0;
+
+	virtual QKeySequence pasteEmbeddedHotKey() const = 0;
+	virtual void setPasteEmbeddedHotKey(const QKeySequence &keySequence) = 0;
+
+	virtual QKeySequence selectAllHotKey() const = 0;
+	virtual void setSelectAllHotKey(const QKeySequence &keySequence) = 0;
+
+	virtual QKeySequence selectAreaHotKey() const = 0;
+	virtual void setSelectAreaHotKey(const QKeySequence &keySequence) = 0;
+
 	// Actions
 
 	virtual QList<Action> actions() = 0;
@@ -360,6 +380,7 @@ public:
 signals:
 	void annotatorConfigChanged() const;
 	void hotKeysChanged() const;
+	void editorHotKeysChanged() const;
 	void actionsChanged() const;
 	void pluginsChanged() const;
 	void snippingAreaChangedChanged() const;

@@ -31,6 +31,14 @@ void HotKeyProfilesTests::Profiles_Should_NotContainDuplicates()
 	}
 }
 
+void HotKeyProfilesTests::EditorDefaults_Should_NotContainDuplicates()
+{
+	auto hotKeys = HotKeyProfiles::editorDefaults();
+
+	QVERIFY(HotKeyProfiles::findDuplicates({ hotKeys.copy, hotKeys.cut, hotKeys.paste, hotKeys.pasteEmbedded, hotKeys.selectAll, hotKeys.selectArea }).isEmpty());
+	QCOMPARE(hotKeys.copy, QKeySequence(Qt::CTRL | Qt::Key_C));
+}
+
 void HotKeyProfilesTests::FastStone_Should_UsePrintKey()
 {
 	auto profile = HotKeyProfiles::fastStone();

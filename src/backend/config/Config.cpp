@@ -1368,6 +1368,92 @@ void Config::setRepeatLastCaptureHotKey(const QKeySequence &keySequence)
 	emit hotKeysChanged();
 }
 
+// Editor HotKeys
+
+QKeySequence Config::copyHotKey() const
+{
+	return loadValue(ConfigOptions::copyHotKeyString(), HotKeyProfiles::editorDefaults().copy).value<QKeySequence>();
+}
+
+void Config::setCopyHotKey(const QKeySequence &keySequence)
+{
+	if (copyHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::copyHotKeyString(), keySequence);
+	emit editorHotKeysChanged();
+}
+
+QKeySequence Config::cutHotKey() const
+{
+	return loadValue(ConfigOptions::cutHotKeyString(), HotKeyProfiles::editorDefaults().cut).value<QKeySequence>();
+}
+
+void Config::setCutHotKey(const QKeySequence &keySequence)
+{
+	if (cutHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::cutHotKeyString(), keySequence);
+	emit editorHotKeysChanged();
+}
+
+QKeySequence Config::pasteHotKey() const
+{
+	return loadValue(ConfigOptions::pasteHotKeyString(), HotKeyProfiles::editorDefaults().paste).value<QKeySequence>();
+}
+
+void Config::setPasteHotKey(const QKeySequence &keySequence)
+{
+	if (pasteHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::pasteHotKeyString(), keySequence);
+	emit editorHotKeysChanged();
+}
+
+QKeySequence Config::pasteEmbeddedHotKey() const
+{
+	return loadValue(ConfigOptions::pasteEmbeddedHotKeyString(), HotKeyProfiles::editorDefaults().pasteEmbedded).value<QKeySequence>();
+}
+
+void Config::setPasteEmbeddedHotKey(const QKeySequence &keySequence)
+{
+	if (pasteEmbeddedHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::pasteEmbeddedHotKeyString(), keySequence);
+	emit editorHotKeysChanged();
+}
+
+QKeySequence Config::selectAllHotKey() const
+{
+	return loadValue(ConfigOptions::selectAllHotKeyString(), HotKeyProfiles::editorDefaults().selectAll).value<QKeySequence>();
+}
+
+void Config::setSelectAllHotKey(const QKeySequence &keySequence)
+{
+	if (selectAllHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::selectAllHotKeyString(), keySequence);
+	emit editorHotKeysChanged();
+}
+
+QKeySequence Config::selectAreaHotKey() const
+{
+	return loadValue(ConfigOptions::selectAreaHotKeyString(), HotKeyProfiles::editorDefaults().selectArea).value<QKeySequence>();
+}
+
+void Config::setSelectAreaHotKey(const QKeySequence &keySequence)
+{
+	if (selectAreaHotKey() == keySequence) {
+		return;
+	}
+	saveValue(ConfigOptions::selectAreaHotKeyString(), keySequence);
+	emit editorHotKeysChanged();
+}
+
 // Actions
 
 QList<Action> Config::actions()

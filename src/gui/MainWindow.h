@@ -126,7 +126,10 @@ private:
 	QAction *mModifyCanvasAction;
 	QAction *mCloseWindowAction;
 	QAction *mOcrAction;
-	QAction *mCutAction;
+	QAction *mRemoveStripAction;
+	QAction *mCutSelectionAction;
+	QAction *mSelectAllAction;
+	QAction *mSelectAreaAction;
 	QAction *mRepeatLastCaptureAction;
 	QAction *mDuplicateTabAction;
 	QAction *mCloseSavedTabsAction;
@@ -156,12 +159,16 @@ private:
     void triggerCapture(CaptureModes captureMode);
     void capture(CaptureModes captureMode, bool captureCursor, int delay);
     void initGui();
+	QList<QKeySequence> reservedShortcuts() const;
 	void showDialog(const std::function<void ()>& showDialogMethod);
 
 private slots:
 	void captureChanged() override;
 	void captureEmpty() override;
     void copyCaptureToClipboard();
+    void copyClicked();
+    void cutSelection();
+    void setupEditorHotKeys();
     void upload();
     void uploadFinished(const UploadResult &result);
     void copyAsDataUri();

@@ -589,6 +589,36 @@ QString ConfigOptions::repeatLastCaptureHotKeyString()
 	return hotKeysSectionString() + QLatin1String("RepeatLastCaptureHotKey");
 }
 
+QString ConfigOptions::copyHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("CopyHotKey");
+}
+
+QString ConfigOptions::cutHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("CutHotKey");
+}
+
+QString ConfigOptions::pasteHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("PasteHotKey");
+}
+
+QString ConfigOptions::pasteEmbeddedHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("PasteEmbeddedHotKey");
+}
+
+QString ConfigOptions::selectAllHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("SelectAllHotKey");
+}
+
+QString ConfigOptions::selectAreaHotKeyString()
+{
+	return hotKeysSectionString() + QLatin1String("SelectAreaHotKey");
+}
+
 QString ConfigOptions::applicationSectionString()
 {
 	return QLatin1String("Application/");

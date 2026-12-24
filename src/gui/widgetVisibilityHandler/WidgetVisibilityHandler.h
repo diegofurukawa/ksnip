@@ -21,6 +21,7 @@
 #define KSNIP_WIDGETVISIBILITYHANDLER_H
 
 #include <QWidget>
+#include <QElapsedTimer>
 
 #include "src/backend/config/Config.h"
 
@@ -37,6 +38,7 @@ public:
 	virtual void enforceVisible();
 	virtual bool isMaximized();
 	virtual void updateState();
+	bool isRestoring() const;
 
 protected:
 	QWidget *mWidget;
@@ -50,6 +52,7 @@ private:
 	bool mIsMinimized;
 	bool mIsHidden;
 	Qt::WindowState mSelectedWindowState;
+	QElapsedTimer mRestoreTimer;
 };
 
 #endif //KSNIP_WIDGETVISIBILITYHANDLER_H

@@ -54,7 +54,10 @@ MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 	mModifyCanvasAction(new QAction(this)),
 	mCloseWindowAction(new QAction(this)),
 	mOcrAction(new QAction(this)),
-	mCutAction(new QAction(this)),
+	mRemoveStripAction(new QAction(this)),
+	mCutSelectionAction(new QAction(this)),
+	mSelectAllAction(new QAction(this)),
+	mSelectAreaAction(new QAction(this)),
 	mRepeatLastCaptureAction(new QAction(this)),
 	mDuplicateTabAction(new QAction(this)),
 	mCloseSavedTabsAction(new QAction(this)),
@@ -92,6 +95,7 @@ MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 	connect(mDragAndDropProcessor, &DragAndDropProcessor::imageDropped, this, &MainWindow::loadImageFromPixmap);
 
 	connect(mConfig.data(), &IConfig::annotatorConfigChanged, this, &MainWindow::setupImageAnnotator);
+	connect(mConfig.data(), &IConfig::editorHotKeysChanged, this, &MainWindow::setupEditorHotKeys);
 
 	connect(mImageGrabber.data(), &IImageGrabber::finished, this, &MainWindow::processCapture);
 	connect(mImageGrabber.data(), &IImageGrabber::canceled, this, &MainWindow::captureCanceled);
@@ -119,6 +123,7 @@ MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 
 	handleGuiStartup();
 	setupImageAnnotator();
+	setupEditorHotKeys();
 	resize(minimumSize());
 	loadSettings();
 }
@@ -309,7 +314,7 @@ void MainWindow::changeEvent(QEvent *event)
 		if(mResizeOnNormalize && !isMaximized()) {
 			mResizeOnNormalize = false;
 			resizeToContent();
-		} else if(isMinimized() && mTrayIcon->isVisible() && mConfig->minimizeToTray()) {
+		} else if(isMinimized() && mTrayIcon->isVisible() && mConfig->minimizeToTray() && !mVisibilityHandler->isRestoring()) {
 			event->ignore();
 			mVisibilityHandler->hide();
 		}
@@ -353,7 +358,10 @@ void MainWindow::setEnablements(bool enabled)
 	mPasteEmbeddedAction->setEnabled(mClipboard->isPixmap() && mImageAnnotator->isVisible());
 	mRenameAction->setEnabled(enabled);
 	mModifyCanvasAction->setEnabled(enabled);
-	mCutAction->setEnabled(enabled);
+	mRemoveStripAction->setEnabled(enabled);
+	mCutSelectionAction->setEnabled(enabled && mImageAnnotator->hasSelection());
+	mSelectAllAction->setEnabled(enabled);
+	mSelectAreaAction->setEnabled(enabled);
 	mDuplicateTabAction->setEnabled(enabled && mCaptureHandler->supportsTabs());
 	mCloseSavedTabsAction->setEnabled(enabled && mCaptureHandler->supportsTabs());
 	mActionProcessor->setPostProcessingEnabled(enabled);
@@ -428,7 +436,7 @@ void MainWindow::initGui()
 
 	connect(mToolBar, &MainToolBar::captureModeSelected, this, &MainWindow::triggerCapture);
 	connect(mToolBar, &MainToolBar::saveActionTriggered, this, &MainWindow::saveClicked);
-	connect(mToolBar, &MainToolBar::copyActionTriggered, this, &MainWindow::copyCaptureToClipboard);
+	connect(mToolBar, &MainToolBar::copyActionTriggered, this, &MainWindow::copyClicked);
 	connect(mToolBar, &MainToolBar::captureDelayChanged, this, &MainWindow::captureDelayChanged);
 	connect(mToolBar, &MainToolBar::cropActionTriggered, mImageAnnotator, &IImageAnnotator::showCropper);
 
@@ -522,14 +530,12 @@ void MainWindow::initGui()
 
 	mPasteAction->setText(tr("Paste"));
 	mPasteAction->setIcon(iconLoader->loadForTheme(QLatin1String("paste")));
-	mPasteAction->setShortcut(Qt::CTRL | Qt::Key_V);
 	mPasteAction->setEnabled(mClipboard->isPixmap());
 	connect(mPasteAction, &QAction::triggered, this, &MainWindow::pasteFromClipboard);
 	connect(mClipboard.data(), &IClipboard::changed, mPasteAction, &QAction::setEnabled);
 
 	mPasteEmbeddedAction->setText(tr("Paste Embedded"));
 	mPasteEmbeddedAction->setIcon(iconLoader->loadForTheme(QLatin1String("pasteEmbedded")));
-	mPasteEmbeddedAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_V);
 	mPasteEmbeddedAction->setEnabled(mClipboard->isPixmap() && mImageAnnotator->isVisible());
 	connect(mPasteEmbeddedAction, &QAction::triggered, this, &MainWindow::pasteEmbeddedFromClipboard);
 	connect(mClipboard.data(), &IClipboard::changed, [this] (bool isPixmap){ mPasteEmbeddedAction->setEnabled(isPixmap && mImageAnnotator->isVisible()); });
@@ -548,9 +554,19 @@ void MainWindow::initGui()
 	mModifyCanvasAction->setText(tr("Modify Canvas"));
 	connect(mModifyCanvasAction, &QAction::triggered, mImageAnnotator, &IImageAnnotator::showCanvasModifier);
 
-	mCutAction->setText(tr("Cut"));
-	mCutAction->setShortcut(Qt::SHIFT | Qt::Key_T);
-	connect(mCutAction, &QAction::triggered, mImageAnnotator, &IImageAnnotator::showCutter);
+	mRemoveStripAction->setText(tr("Remove Strip"));
+	mRemoveStripAction->setShortcut(Qt::SHIFT | Qt::Key_T);
+	connect(mRemoveStripAction, &QAction::triggered, mImageAnnotator, &IImageAnnotator::showCutter);
+
+	mCutSelectionAction->setText(tr("Cut"));
+	connect(mCutSelectionAction, &QAction::triggered, this, &MainWindow::cutSelection);
+	connect(mImageAnnotator, &IImageAnnotator::selectionChanged, mCutSelectionAction, &QAction::setEnabled);
+
+	mSelectAllAction->setText(tr("Select All"));
+	connect(mSelectAllAction, &QAction::triggered, mImageAnnotator, &IImageAnnotator::selectAll);
+
+	mSelectAreaAction->setText(tr("Select Area"));
+	connect(mSelectAreaAction, &QAction::triggered, mImageAnnotator, &IImageAnnotator::startAreaSelection);
 
 	mRepeatLastCaptureAction->setText(tr("Repeat last Capture"));
 	connect(mRepeatLastCaptureAction, &QAction::triggered, this, &MainWindow::repeatLastCapture);
@@ -592,17 +608,22 @@ void MainWindow::initGui()
 	menu->addAction(mToolBar->undoAction());
 	menu->addAction(mToolBar->redoAction());
 	menu->addSeparator();
+	menu->addAction(mSelectAllAction);
+	menu->addAction(mSelectAreaAction);
+	menu->addSeparator();
+	menu->addAction(mCutSelectionAction);
 	menu->addAction(mToolBar->copyToClipboardAction());
+	menu->addAction(mPasteAction);
+	menu->addAction(mPasteEmbeddedAction);
+	menu->addSeparator();
 	menu->addAction(mCopyAsDataUriAction);
 	menu->addAction(mCopyPathAction);
 	menu->addAction(mRenameAction);
-	menu->addAction(mPasteAction);
-	menu->addAction(mPasteEmbeddedAction);
 	menu->addSeparator();
 	menu->addAction(mToolBar->cropAction());
 	menu->addAction(mScaleAction);
 	menu->addAction(mRotateAction);
-	menu->addAction(mCutAction);
+	menu->addAction(mRemoveStripAction);
 	menu->addAction(mAddWatermarkAction);
 	menu->addSeparator();
 	menu->addAction(mDuplicateTabAction);
@@ -642,6 +663,47 @@ void MainWindow::initGui()
 void MainWindow::copyCaptureToClipboard()
 {
 	mCaptureHandler->copy();
+}
+
+void MainWindow::copyClicked()
+{
+	if (mImageAnnotator->hasSelection()) {
+		mClipboard->setImage(mImageAnnotator->selectedImage());
+	} else {
+		copyCaptureToClipboard();
+	}
+}
+
+void MainWindow::cutSelection()
+{
+	if (mImageAnnotator->hasSelection()) {
+		mClipboard->setImage(mImageAnnotator->selectedImage());
+		mImageAnnotator->eraseSelection();
+	}
+}
+
+void MainWindow::setupEditorHotKeys()
+{
+	mToolBar->setCopyShortcut(mConfig->copyHotKey());
+	mCutSelectionAction->setShortcut(mConfig->cutHotKey());
+	mPasteAction->setShortcut(mConfig->pasteHotKey());
+	mPasteEmbeddedAction->setShortcut(mConfig->pasteEmbeddedHotKey());
+	mSelectAllAction->setShortcut(mConfig->selectAllHotKey());
+	mSelectAreaAction->setShortcut(mConfig->selectAreaHotKey());
+}
+
+QList<QKeySequence> MainWindow::reservedShortcuts() const
+{
+	const QList<QAction *> configurableActions = { mToolBar->copyToClipboardAction(), mCutSelectionAction, mPasteAction,
+			mPasteEmbeddedAction, mSelectAllAction, mSelectAreaAction };
+
+	QList<QKeySequence> shortcuts;
+	for (auto action : findChildren<QAction *>()) {
+		if (!configurableActions.contains(action) && !shortcuts.contains(action->shortcut())) {
+			shortcuts.append(action->shortcut());
+		}
+	}
+	return shortcuts;
 }
 
 void MainWindow::upload()
@@ -724,6 +786,7 @@ void MainWindow::showSettingsDialog()
 				mDependencyInjector->get<IFileDialogService>(),
 				mDependencyInjector->get<IPlatformChecker>(),
 				mDependencyInjector->get<IPluginFinder>(),
+				reservedShortcuts(),
 				this);
 		settingsDialog.exec();
 	});

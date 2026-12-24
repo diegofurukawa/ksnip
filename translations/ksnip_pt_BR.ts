@@ -635,6 +635,77 @@ Deseja continuar?</translation>
     </message>
 </context>
 <context>
+    <name>EditorHotKeySettings</name>
+    <message>
+        <source>Editor HotKeys</source>
+        <translation>Teclas de Atalho do Editor</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>Selecionar tudo</translation>
+    </message>
+    <message>
+        <source>Select Area</source>
+        <translation>Selecionar área</translation>
+    </message>
+    <message>
+        <source>Cut</source>
+        <translation>Recortar</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Colar</translation>
+    </message>
+    <message>
+        <source>Paste Embedded</source>
+        <translation>Colar Aqui</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Apagar</translation>
+    </message>
+    <message>
+        <source>ksnip Defaults</source>
+        <translation>Padrão do ksnip</translation>
+    </message>
+    <message>
+        <source>Select the whole image.</source>
+        <translation>Seleciona a imagem inteira.</translation>
+    </message>
+    <message>
+        <source>Select an area of the image with the mouse.</source>
+        <translation>Seleciona uma área da imagem com o mouse.</translation>
+    </message>
+    <message>
+        <source>Copy the selection to the clipboard and erase it from the image.</source>
+        <translation>Copia a seleção para a área de transferência e a apaga da imagem.</translation>
+    </message>
+    <message>
+        <source>Copy the selection to the clipboard, or the whole image when nothing is selected.</source>
+        <translation>Copia a seleção para a área de transferência, ou a imagem inteira quando nada está selecionado.</translation>
+    </message>
+    <message>
+        <source>Open the image of the clipboard as new capture.</source>
+        <translation>Abre a imagem da área de transferência como nova captura.</translation>
+    </message>
+    <message>
+        <source>Insert the image of the clipboard into the current image.</source>
+        <translation>Insere a imagem da área de transferência na imagem atual.</translation>
+    </message>
+    <message>
+        <source>These HotKeys work only inside the ksnip window.</source>
+        <translation>Estes atalhos funcionam apenas dentro da janela do ksnip.</translation>
+    </message>
+    <message>
+        <source>HotKeys assigned more than once: %1</source>
+        <translation>Atalhos repetidos: %1</translation>
+    </message>
+</context>
+<context>
     <name>HotKeySettings</name>
     <message>
         <source>Enable Global HotKeys</source>
@@ -1152,6 +1223,22 @@ e captura de tela.</translation>
         <source>Save All</source>
         <translation>Salvar tudo</translation>
     </message>
+    <message>
+        <source>Cut</source>
+        <translation>Recortar</translation>
+    </message>
+    <message>
+        <source>Remove Strip</source>
+        <translation>Remover faixa</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>Selecionar tudo</translation>
+    </message>
+    <message>
+        <source>Select Area</source>
+        <translation>Selecionar área</translation>
+    </message>
 </context>
 <context>
     <name>MultiCaptureHandler</name>
@@ -1484,6 +1571,10 @@ Quando omitido, tudo é copiado.</translation>
     <message>
         <source>Search Settings...</source>
         <translation>Buscar...</translation>
+    </message>
+    <message>
+        <source>Editor</source>
+        <translation>Editor</translation>
     </message>
 </context>
 <context>

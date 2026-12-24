@@ -45,6 +45,18 @@ HotKeyProfile HotKeyProfiles::fastStone()
 	return profile;
 }
 
+EditorHotKeys HotKeyProfiles::editorDefaults()
+{
+	EditorHotKeys hotKeys;
+	hotKeys.copy = QKeySequence(Qt::CTRL | Qt::Key_C);
+	hotKeys.cut = QKeySequence(Qt::CTRL | Qt::Key_X);
+	hotKeys.paste = QKeySequence(Qt::CTRL | Qt::Key_V);
+	hotKeys.pasteEmbedded = QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V);
+	hotKeys.selectAll = QKeySequence(Qt::CTRL | Qt::Key_A);
+	hotKeys.selectArea = QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A);
+	return hotKeys;
+}
+
 QList<QKeySequence> HotKeyProfiles::findDuplicates(const QList<QKeySequence> &keySequences)
 {
 	QList<QKeySequence> duplicates;

@@ -60,6 +60,12 @@ public:
 	MOCK_METHOD(void, addTabContextMenuActions, (const QList<QAction*> &actions), (override));
 	MOCK_METHOD(void, setCanvasColor, (const QColor &color), (override));
 	MOCK_METHOD(void, setControlsWidgetVisible, (bool isVisible), (override));
+
+	MOCK_METHOD(bool, hasSelection, (), (const, override));
+	MOCK_METHOD(QImage, selectedImage, (), (const, override));
+	MOCK_METHOD(void, selectAll, (), (override));
+	MOCK_METHOD(void, startAreaSelection, (), (override));
+	MOCK_METHOD(void, eraseSelection, (), (override));
 };
 
 #endif //KSNIP_IMAGEANNOTATORMOCK_H
