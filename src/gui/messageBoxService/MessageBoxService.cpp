@@ -19,39 +19,113 @@
 
 #include "MessageBoxService.h"
 
+#include <QApplication>
+#include <QMainWindow>
+#include <QPushButton>
+#include <QStyle>
+
+#include "src/common/helper/PopTheme.h"
+
 bool MessageBoxService::yesNo(const QString &title, const QString &question)
 {
-	auto reply = QMessageBox::question(nullptr, title, question, QMessageBox::Yes | QMessageBox::No);
-    return reply == QMessageBox::Yes;
+	return ask(QMessageBox::Question, title, question, QMessageBox::Yes | QMessageBox::No) == QMessageBox::Yes;
 }
 
-MessageBoxResponse MessageBoxService::yesNoCancel(const QString &title, const QString &question)
+MessageBoxResponse MessageBoxService::saveDiscardCancel(const QString &title, const QString &question, const QString &info, int unsavedCount)
 {
-	auto reply = QMessageBox::question(nullptr, title, question, QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
-	return mapReplyToMessageBoxResponse(reply);
+	auto discardAllText = unsavedCount > 1 ? tr("Discard All (%1)").arg(unsavedCount) : QString();
+	return askToSave(title, question, info, tr("Save"), tr("Discard"), discardAllText);
+}
+
+MessageBoxResponse MessageBoxService::saveAllDiscardAllCancel(const QString &title, const QString &question, const QString &info, int unsavedCount)
+{
+	return askToSave(title, question, info, tr("Save All"), tr("Discard All (%1)").arg(unsavedCount), QString());
 }
 
 void MessageBoxService::ok(const QString &title, const QString &info)
 {
-	QMessageBox::question(nullptr, title, info, QMessageBox::Ok);
+	ask(QMessageBox::Warning, title, info, QMessageBox::Ok);
 }
 
 bool MessageBoxService::okCancel(const QString &title, const QString &info)
 {
-	auto reply = QMessageBox::question(nullptr, title, info, QMessageBox::Ok | QMessageBox::Cancel);
-	return reply == QMessageBox::Ok;
+	return ask(QMessageBox::Question, title, info, QMessageBox::Ok | QMessageBox::Cancel) == QMessageBox::Ok;
 }
 
-MessageBoxResponse MessageBoxService::mapReplyToMessageBoxResponse(int reply)
+QWidget *MessageBoxService::parentWindow()
 {
-	switch (reply) {
-		case QMessageBox::Yes:
-			return MessageBoxResponse::Yes;
-		case QMessageBox::No:
-			return MessageBoxResponse::No;
-		case QMessageBox::Cancel:
-			return MessageBoxResponse::Cancel;
-		default:
-			return MessageBoxResponse::No;
+	if (QApplication::activeWindow() != nullptr) {
+		return QApplication::activeWindow();
 	}
+
+	for (auto widget : QApplication::topLevelWidgets()) {
+		if (widget->isVisible() && !widget->isMinimized() && qobject_cast<QMainWindow *>(widget) != nullptr) {
+			return widget;
+		}
+	}
+	return nullptr;
+}
+
+void MessageBoxService::setup(QMessageBox &messageBox, QMessageBox::Icon icon, const QString &title, const QString &text)
+{
+	messageBox.setWindowTitle(title);
+	messageBox.setText(text);
+	messageBox.setIcon(icon);
+
+	if (PopTheme::isActive()) {
+		auto iconPath = icon == QMessageBox::Question ? QLatin1String(":/icons/controls/question.svg") : QLatin1String(":/icons/controls/warning.svg");
+		messageBox.setIconPixmap(QIcon(iconPath).pixmap(QSize(48, 48)));
+	}
+}
+
+void MessageBoxService::setStyleName(QAbstractButton *button, const QString &name)
+{
+	// The message box already styled the button when it was added
+	button->setObjectName(name);
+	button->style()->unpolish(button);
+	button->style()->polish(button);
+}
+
+int MessageBoxService::ask(QMessageBox::Icon icon, const QString &title, const QString &text, QMessageBox::StandardButtons buttons)
+{
+	QMessageBox messageBox(parentWindow());
+	setup(messageBox, icon, title, text);
+	messageBox.setStandardButtons(buttons);
+
+	auto acceptButton = messageBox.button(buttons.testFlag(QMessageBox::Yes) ? QMessageBox::Yes : QMessageBox::Ok);
+	setStyleName(acceptButton, PopTheme::primaryButtonName());
+	return messageBox.exec();
+}
+
+MessageBoxResponse MessageBoxService::askToSave(const QString &title, const QString &question, const QString &info, const QString &saveText, const QString &discardText, const QString &discardAllText)
+{
+	QMessageBox messageBox(parentWindow());
+	messageBox.setTextFormat(Qt::PlainText); // The question can contain a filename
+	setup(messageBox, QMessageBox::Warning, title, question);
+	messageBox.setInformativeText(info);
+
+	auto saveButton = messageBox.addButton(saveText, QMessageBox::AcceptRole);
+	auto cancelButton = messageBox.addButton(tr("Cancel"), QMessageBox::RejectRole);
+	auto discardButton = messageBox.addButton(discardText, QMessageBox::DestructiveRole);
+	auto discardAllButton = discardAllText.isEmpty() ? nullptr : messageBox.addButton(discardAllText, QMessageBox::DestructiveRole);
+
+	setStyleName(saveButton, PopTheme::primaryButtonName());
+	setStyleName(discardButton, PopTheme::dangerButtonName());
+	if (discardAllButton != nullptr) {
+		setStyleName(discardAllButton, PopTheme::dangerButtonName());
+	}
+
+	messageBox.setDefaultButton(saveButton);
+	messageBox.setEscapeButton(cancelButton);
+	messageBox.exec();
+
+	auto clickedButton = messageBox.clickedButton();
+	if (clickedButton == saveButton) {
+		return MessageBoxResponse::Yes;
+	} else if (clickedButton == discardButton) {
+		return MessageBoxResponse::No;
+	} else if (discardAllButton != nullptr && clickedButton == discardAllButton) {
+		return MessageBoxResponse::NoToAll;
+	}
+	return MessageBoxResponse::Cancel;
 }

@@ -65,6 +65,7 @@ public:
 	bool supportsTabs() const override;
 	void duplicateTab() override;
 	void closeSavedTabs() override;
+	void closeAllTabs() override;
 	void load(const CaptureDto &capture) override;
 	QImage image() const override;
 	void insertImageItem(const QPointF &pos, const QPixmap &pixmap) override;

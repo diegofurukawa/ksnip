@@ -45,6 +45,8 @@ Feche o ksnip pelo menu `Arquivo > Sair` antes de abrir a versão nova.
 **Abas: capturar agora, salvar depois**
 * Ao fechar com várias abas não salvas, o ksnip pergunta uma única vez.
 * É possível duplicar a aba atual e fechar de uma vez todas as abas já salvas.
+* **Fechar todas as abas**, no menu Editar e no menu de cada aba, pergunta uma única vez. Ao fechar uma aba com outras não salvas, **Descartar todas** fecha todas as não salvas com um clique.
+* A janela encaixa na metade da tela com `Super+←` e `Super+→` e continua encaixada depois de uma nova captura.
 * "Salvar tudo" não grava mais várias capturas no mesmo arquivo quando a opção de sobrescrever está ligada.
 
 **Atalhos globais**

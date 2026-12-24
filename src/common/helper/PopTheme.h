@@ -39,6 +39,9 @@ public:
 	// Widgets with this object name are highlighted as the primary action.
 	static QString primaryButtonName();
 
+	// Buttons with this object name are marked as an action that loses data.
+	static QString dangerButtonName();
+
 private:
 	static bool mIsActive;
 };

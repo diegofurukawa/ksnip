@@ -92,7 +92,8 @@ struct Fixture
 void CaptureTabsTests::CanClose_Should_NotAsk_When_NothingUnsaved()
 {
 	Fixture fixture({ true, true });
-	EXPECT_CALL(*fixture.messageBox, yesNoCancel(testing::_, testing::_)).Times(0);
+	EXPECT_CALL(*fixture.messageBox, saveDiscardCancel(testing::_, testing::_, testing::_, testing::_)).Times(0);
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(0);
 
 	QVERIFY(fixture.handler->canClose());
 	QCOMPARE(fixture.tabs->count(), 0);
@@ -101,7 +102,7 @@ void CaptureTabsTests::CanClose_Should_NotAsk_When_NothingUnsaved()
 void CaptureTabsTests::CanClose_Should_AskOnce_When_OneUnsaved()
 {
 	Fixture fixture({ true, false });
-	EXPECT_CALL(*fixture.messageBox, yesNoCancel(testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::No));
+	EXPECT_CALL(*fixture.messageBox, saveDiscardCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::No));
 	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).Times(0);
 
 	QVERIFY(fixture.handler->canClose());
@@ -111,7 +112,7 @@ void CaptureTabsTests::CanClose_Should_AskOnce_When_OneUnsaved()
 void CaptureTabsTests::CanClose_Should_AskOnceAndDiscardAll_When_SeveralUnsaved_And_No()
 {
 	Fixture fixture({ false, true, false, false });
-	EXPECT_CALL(*fixture.messageBox, yesNoCancel(testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::No));
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::No));
 	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).Times(0);
 
 	QVERIFY(fixture.handler->canClose());
@@ -121,7 +122,7 @@ void CaptureTabsTests::CanClose_Should_AskOnceAndDiscardAll_When_SeveralUnsaved_
 void CaptureTabsTests::CanClose_Should_KeepAllTabs_When_Canceled()
 {
 	Fixture fixture({ false, false });
-	EXPECT_CALL(*fixture.messageBox, yesNoCancel(testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Cancel));
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Cancel));
 	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).Times(0);
 
 	QVERIFY(!fixture.handler->canClose());
@@ -131,7 +132,7 @@ void CaptureTabsTests::CanClose_Should_KeepAllTabs_When_Canceled()
 void CaptureTabsTests::CanClose_Should_SaveAllToDifferentPaths_When_Yes()
 {
 	Fixture fixture({ false, true, false });
-	EXPECT_CALL(*fixture.messageBox, yesNoCancel(testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Yes));
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Yes));
 	EXPECT_CALL(*fixture.saver, save(testing::_, QString(QLatin1String("/tmp/same.png")))).WillOnce(testing::Return(true));
 	EXPECT_CALL(*fixture.saver, save(testing::_, QString(QLatin1String("/tmp/same(2).png")))).WillOnce(testing::Return(true));
 
@@ -142,7 +143,7 @@ void CaptureTabsTests::CanClose_Should_SaveAllToDifferentPaths_When_Yes()
 void CaptureTabsTests::CanClose_Should_KeepAllTabs_When_SavingFails()
 {
 	Fixture fixture({ false, false });
-	EXPECT_CALL(*fixture.messageBox, yesNoCancel(testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Yes));
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Yes));
 	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).WillOnce(testing::Return(true)).WillOnce(testing::Return(false));
 
 	QVERIFY(!fixture.handler->canClose());
@@ -153,7 +154,8 @@ void CaptureTabsTests::CanClose_Should_NotAsk_When_PromptDisabled()
 {
 	Fixture fixture({ false, false });
 	ON_CALL(*fixture.config, promptSaveBeforeExit()).WillByDefault(testing::Return(false));
-	EXPECT_CALL(*fixture.messageBox, yesNoCancel(testing::_, testing::_)).Times(0);
+	EXPECT_CALL(*fixture.messageBox, saveDiscardCancel(testing::_, testing::_, testing::_, testing::_)).Times(0);
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(0);
 
 	QVERIFY(fixture.handler->canClose());
 	QCOMPARE(fixture.tabs->count(), 0);
@@ -170,6 +172,84 @@ void CaptureTabsTests::CloseSavedTabs_Should_KeepOnlyUnsavedTabs()
 	QCOMPARE(fixture.tabs->count(), 2);
 	QVERIFY(!fixture.tabs->isSaved(0));
 	QVERIFY(!fixture.tabs->isSaved(1));
+}
+
+void CaptureTabsTests::CloseAllTabs_Should_AskOnceAndDiscard_When_No()
+{
+	Fixture fixture({ false, true, false });
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, 2)).Times(1).WillOnce(testing::Return(MessageBoxResponse::No));
+	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).Times(0);
+
+	fixture.handler->closeAllTabs();
+
+	QCOMPARE(fixture.tabs->count(), 0);
+}
+
+void CaptureTabsTests::CloseAllTabs_Should_SaveAll_When_Yes()
+{
+	Fixture fixture({ false, true, false });
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Yes));
+	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).Times(2).WillRepeatedly(testing::Return(true));
+
+	fixture.handler->closeAllTabs();
+
+	QCOMPARE(fixture.tabs->count(), 0);
+}
+
+void CaptureTabsTests::CloseAllTabs_Should_KeepAllTabs_When_Canceled()
+{
+	Fixture fixture({ false, true, false });
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Cancel));
+
+	fixture.handler->closeAllTabs();
+
+	QCOMPARE(fixture.tabs->count(), 3);
+}
+
+void CaptureTabsTests::CloseAllTabs_Should_KeepAllTabs_When_SavingFails()
+{
+	Fixture fixture({ false, true, false });
+	EXPECT_CALL(*fixture.messageBox, saveAllDiscardAllCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Yes));
+	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).WillOnce(testing::Return(true)).WillOnce(testing::Return(false));
+
+	fixture.handler->closeAllTabs();
+
+	QCOMPARE(fixture.tabs->count(), 3);
+}
+
+void CaptureTabsTests::CloseTab_Should_CloseOnlyThatTab_When_No()
+{
+	Fixture fixture({ false, false, false });
+	auto expected = QStringList{ fixture.titles[0], fixture.titles[2] };
+	EXPECT_CALL(*fixture.messageBox, saveDiscardCancel(testing::_, testing::_, testing::_, 3)).Times(1).WillOnce(testing::Return(MessageBoxResponse::No));
+
+	emit fixture.annotator.tabCloseRequested(1);
+
+	QCOMPARE(fixture.titles, expected);
+}
+
+void CaptureTabsTests::CloseTab_Should_CloseAllUnsavedTabs_When_NoToAll()
+{
+	Fixture fixture({ false, true, false, false, true });
+	auto expected = QStringList{ fixture.titles[1], fixture.titles[4] };
+	EXPECT_CALL(*fixture.messageBox, saveDiscardCancel(testing::_, testing::_, testing::_, 3)).Times(1).WillOnce(testing::Return(MessageBoxResponse::NoToAll));
+	EXPECT_CALL(*fixture.saver, save(testing::_, testing::_)).Times(0);
+
+	emit fixture.annotator.tabCloseRequested(2);
+
+	QCOMPARE(fixture.titles, expected);
+	QVERIFY(fixture.tabs->isSaved(0));
+	QVERIFY(fixture.tabs->isSaved(1));
+}
+
+void CaptureTabsTests::CloseTab_Should_KeepAllTabs_When_Canceled()
+{
+	Fixture fixture({ false, false });
+	EXPECT_CALL(*fixture.messageBox, saveDiscardCancel(testing::_, testing::_, testing::_, testing::_)).Times(1).WillOnce(testing::Return(MessageBoxResponse::Cancel));
+
+	emit fixture.annotator.tabCloseRequested(0);
+
+	QCOMPARE(fixture.tabs->count(), 2);
 }
 
 void CaptureTabsTests::DuplicateTab_Should_AddUnsavedTabWithoutPath()

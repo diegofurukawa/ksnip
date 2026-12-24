@@ -17,9 +17,12 @@
 * New: Select the whole image or an area of it to cut or copy only the selection.
 * New: Configurable hotkeys for Select All, Select Area, Cut, Copy, Paste and Paste Embedded.
 * Changed: The previous Cut, which removes a strip of the image, is now called Remove Strip.
+* New: Close All Tabs and Discard All when closing one of several unsaved tabs.
+* Changed: Redesigned save and confirmation dialogs with buttons named after their action.
 * New: Debian package and AppImage, created and published by GitHub Actions.
 * Changed: Save As shortcut is now ALT + S.
 * Fixed: A minimized main window could hide again right after a capture instead of coming to the front.
+* Fixed: The main window could not be tiled to half of a Full HD screen (SUPER + LEFT / RIGHT) and lost its tiled size after a capture.
 * Fixed: AppImage loaded the translations of another ksnip version installed on the system.
 * Fixed: Save All with overwrite enabled could write several captures into the same file.
 

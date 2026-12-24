@@ -84,6 +84,37 @@ xcb_window_t X11Wrapper::getActiveWindowId() const
 	}
 }
 
+xcb_atom_t X11Wrapper::getAtom(const char *name)
+{
+	auto connection = QX11Info::connection();
+	auto cookie = xcb_intern_atom(connection, 0, strlen(name), name);
+	ScopedCPointer<xcb_intern_atom_reply_t> reply(xcb_intern_atom_reply(connection, cookie, nullptr));
+	return reply.isNull() ? static_cast<xcb_atom_t>(XCB_ATOM_NONE) : reply->atom;
+}
+
+bool X11Wrapper::isWindowTiled(xcb_window_t windowId)
+{
+	const auto maxStates = 32;
+	auto connection = QX11Info::connection();
+	auto cookie = xcb_get_property(connection, 0, windowId, getAtom("_NET_WM_STATE"), XCB_ATOM_ATOM, 0, maxStates);
+	ScopedCPointer<xcb_get_property_reply_t> reply(xcb_get_property_reply(connection, cookie, nullptr));
+	if (reply.isNull() || reply->format != 32) {
+		return false;
+	}
+
+	auto maximizedVertically = getAtom("_NET_WM_STATE_MAXIMIZED_VERT");
+	auto maximizedHorizontally = getAtom("_NET_WM_STATE_MAXIMIZED_HORZ");
+	auto states = static_cast<xcb_atom_t *>(xcb_get_property_value(reply.data()));
+	auto count = xcb_get_property_value_length(reply.data()) / static_cast<int>(sizeof(xcb_atom_t));
+	auto isVertical = false;
+	auto isHorizontal = false;
+	for (auto index = 0; index < count; ++index) {
+		isVertical |= states[index] == maximizedVertically;
+		isHorizontal |= states[index] == maximizedHorizontally;
+	}
+	return isVertical != isHorizontal;
+}
+
 QPoint X11Wrapper::getNativeCursorPosition() const
 {
 	// QCursor::pos() is not used because it requires additional calculations.

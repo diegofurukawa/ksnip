@@ -141,6 +141,11 @@ void SingleCaptureHandler::closeSavedTabs()
 	// Nothing to do, there are no tabs
 }
 
+void SingleCaptureHandler::closeAllTabs()
+{
+	// Nothing to do, there are no tabs
+}
+
 void SingleCaptureHandler::reset()
 {
 	mImageAnnotator->hide();

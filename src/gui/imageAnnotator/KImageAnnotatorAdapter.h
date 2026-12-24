@@ -77,6 +77,8 @@ private:
 	KImageAnnotator *mKImageAnnotator;
 	ImageAreaSelector *mAreaSelector;
 	QColor mCanvasColor;
+
+	void ignoreSizeOfHiddenPages();
 };
 
 #endif //KSNIP_KIMAGEANNOTATORADAPTER_H

@@ -34,6 +34,13 @@ private slots:
 	void CanClose_Should_KeepAllTabs_When_SavingFails();
 	void CanClose_Should_NotAsk_When_PromptDisabled();
 	void CloseSavedTabs_Should_KeepOnlyUnsavedTabs();
+	void CloseAllTabs_Should_AskOnceAndDiscard_When_No();
+	void CloseAllTabs_Should_SaveAll_When_Yes();
+	void CloseAllTabs_Should_KeepAllTabs_When_Canceled();
+	void CloseAllTabs_Should_KeepAllTabs_When_SavingFails();
+	void CloseTab_Should_CloseOnlyThatTab_When_No();
+	void CloseTab_Should_CloseAllUnsavedTabs_When_NoToAll();
+	void CloseTab_Should_KeepAllTabs_When_Canceled();
 	void DuplicateTab_Should_AddUnsavedTabWithoutPath();
 	void DuplicateTab_Should_DoNothing_When_NoTabs();
 };

@@ -15,6 +15,7 @@ set(UNITTEST_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/captureHandler/CaptureTabsTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/captureHandler/LastCaptureTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/imageAnnotator/ImageAreaSelectorTests.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/gui/imageAnnotator/KImageAnnotatorAdapterTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/gui/widgetVisibilityHandler/WidgetVisibilityHandlerTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/common/helper/HotKeyProfilesTests.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/common/helper/ThemeHelperTests.cpp

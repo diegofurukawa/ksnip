@@ -20,6 +20,10 @@
 
 #include "MainWindow.h"
 
+#if defined(UNIX_X11)
+#include "src/backend/imageGrabber/X11Wrapper.h"
+#endif
+
 MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 	QMainWindow(),
 	mDependencyInjector(dependencyInjector),
@@ -61,6 +65,7 @@ MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 	mRepeatLastCaptureAction(new QAction(this)),
 	mDuplicateTabAction(new QAction(this)),
 	mCloseSavedTabsAction(new QAction(this)),
+	mCloseAllTabsAction(new QAction(this)),
 	mMainLayout(layout()),
 	mActionsMenu(new ActionsMenu(mConfig)),
 	mRecentImagesMenu(new RecentImagesMenu(mDependencyInjector->get<IRecentImageService>(), this)),
@@ -230,12 +235,31 @@ void MainWindow::resizeToContent()
 		setFixedSize(menuBar()->sizeHint());
 	}
 	mMainLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
+	mMainLayout->activate(); // Otherwise the size is still fixed here
 	setMinimumSize(minimumSizeHint()); // Workaround for issue #588
+
+	// Small captures don't need more space but the tabs and settings do
+	const auto preferredWidth = 1000;
+	if (mImageAnnotator->isVisible() && width() < preferredWidth) {
+		resize(qMin(preferredWidth, screen()->availableGeometry().width()), height());
+	}
+}
+
+void MainWindow::rememberTiledSize()
+{
+	// Hiding the window for a capture makes the window manager forget that it is tiled, but it is shown
+	// again with the same size. The size tells later that the window must not be resized to its content.
+#if defined(UNIX_X11)
+	if (QGuiApplication::platformName() == QLatin1String("xcb") && X11Wrapper::isWindowTiled(winId())) {
+		mTiledSize = size();
+	}
+#endif
 }
 
 bool MainWindow::isWindowMaximized()
 {
-	return mVisibilityHandler->isMaximized();
+	rememberTiledSize();
+	return mVisibilityHandler->isMaximized() || size() == mTiledSize;
 }
 
 void MainWindow::capturePostProcessing()
@@ -302,6 +326,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
 	}
 
 	if (mTrayIcon->isVisible() && mConfig->closeToTray()) {
+		rememberTiledSize();
 		mVisibilityHandler->hide();
 	} else {
 		quit();
@@ -316,6 +341,7 @@ void MainWindow::changeEvent(QEvent *event)
 			resizeToContent();
 		} else if(isMinimized() && mTrayIcon->isVisible() && mConfig->minimizeToTray() && !mVisibilityHandler->isRestoring()) {
 			event->ignore();
+			rememberTiledSize();
 			mVisibilityHandler->hide();
 		}
 		mVisibilityHandler->updateState();
@@ -364,6 +390,7 @@ void MainWindow::setEnablements(bool enabled)
 	mSelectAreaAction->setEnabled(enabled);
 	mDuplicateTabAction->setEnabled(enabled && mCaptureHandler->supportsTabs());
 	mCloseSavedTabsAction->setEnabled(enabled && mCaptureHandler->supportsTabs());
+	mCloseAllTabsAction->setEnabled(enabled && mCaptureHandler->supportsTabs());
 	mActionProcessor->setPostProcessingEnabled(enabled);
 	mOcrAction->setEnabled(mPluginManager->isAvailable(PluginType::Ocr) && enabled);
 }
@@ -404,6 +431,7 @@ void MainWindow::capture(CaptureModes captureMode, bool captureCursor, int delay
 void MainWindow::hideMainWindowIfRequired()
 {
 	if (mConfig->hideMainWindowDuringScreenshot()) {
+		rememberTiledSize();
 		mVisibilityHandler->makeInvisible();
 	}
 }
@@ -579,6 +607,9 @@ void MainWindow::initGui()
 	mCloseSavedTabsAction->setShortcut(Qt::CTRL | Qt::SHIFT | Qt::Key_W);
 	connect(mCloseSavedTabsAction, &QAction::triggered, mCaptureHandler, &ICaptureHandler::closeSavedTabs);
 
+	mCloseAllTabsAction->setText(tr("Close All Tabs"));
+	connect(mCloseAllTabsAction, &QAction::triggered, mCaptureHandler, &ICaptureHandler::closeAllTabs);
+
 	mActionsMenu->setTitle(tr("Actions"));
 	mActionsMenu->setIcon(iconLoader->loadForTheme(QLatin1String("action")));
 	connect(mActionsMenu, &ActionsMenu::triggered, this, &MainWindow::actionTriggered);
@@ -628,6 +659,7 @@ void MainWindow::initGui()
 	menu->addSeparator();
 	menu->addAction(mDuplicateTabAction);
 	menu->addAction(mCloseSavedTabsAction);
+	menu->addAction(mCloseAllTabsAction);
 	menu->addSeparator();
 	menu->addAction(mRemoveImageAction);
 	menu = menuBar()->addMenu(tr("&View"));

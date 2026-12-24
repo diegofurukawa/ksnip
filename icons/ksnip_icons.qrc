@@ -53,5 +53,7 @@
     <file>controls/dark/arrowRight.svg</file>
     <file>controls/dark/close.svg</file>
     <file>controls/check.svg</file>
+    <file>controls/warning.svg</file>
+    <file>controls/question.svg</file>
 </qresource>
 </RCC>

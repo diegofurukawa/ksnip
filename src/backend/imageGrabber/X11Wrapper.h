@@ -44,10 +44,16 @@ public:
     virtual QRect getActiveWindowRect() const;
 	virtual CursorDto getCursorWithPosition() const;
 
+	// Tiled to one side of the screen, the window manager reports it as maximized in only one direction.
+	static bool isWindowTiled(xcb_window_t windowId);
+
 protected:
 	QPoint getNativeCursorPosition() const;
     QRect getWindowRect(xcb_window_t window) const;
     xcb_window_t getActiveWindowId() const;
+
+private:
+	static xcb_atom_t getAtom(const char *name);
 };
 
 /*

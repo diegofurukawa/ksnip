@@ -28,7 +28,8 @@ class MessageBoxServiceMock : public IMessageBoxService
 {
 public:
 	MOCK_METHOD(bool, yesNo, (const QString &title, const QString &question), (override));
-	MOCK_METHOD(MessageBoxResponse, yesNoCancel, (const QString &title, const QString &question), (override));
+	MOCK_METHOD(MessageBoxResponse, saveDiscardCancel, (const QString &title, const QString &question, const QString &info, int unsavedCount), (override));
+	MOCK_METHOD(MessageBoxResponse, saveAllDiscardAllCancel, (const QString &title, const QString &question, const QString &info, int unsavedCount), (override));
 	MOCK_METHOD(void, ok, (const QString &title, const QString &info), (override));
 	MOCK_METHOD(bool, okCancel, (const QString &title, const QString &info), (override));
 };

@@ -45,9 +45,11 @@ public:
 						const QSharedPointer<ISavePathProvider> &savePathProvider,
 						const QSharedPointer<IFileDialogService> &fileDialogService,
 						const QSharedPointer<IConfig> &config,
-						QWidget *parent);
+						QWidget *parent,
+						int unsavedCount = 1);
 	~CanDiscardOperation() override = default;
 	bool execute();
+	bool isDiscardAllRequested() const;
 
 private:
 	QSharedPointer<IConfig> mConfig;
@@ -62,6 +64,8 @@ private:
 	QSharedPointer<IImageSaver> mImageSaver;
 	QSharedPointer<ISavePathProvider> mSavePathProvider;
 	QSharedPointer<IFileDialogService> mFileDialogService;
+	int mUnsavedCount;
+	bool mIsDiscardAllRequested;
 
 	MessageBoxResponse getSaveBeforeDiscard() const;
 	bool saveImage() const;

@@ -73,12 +73,20 @@ public:
 	bool supportsTabs() const override;
 	void duplicateTab() override;
 	void closeSavedTabs() override;
+	void closeAllTabs() override;
 	void load(const CaptureDto &capture) override;
 	QImage image() const override;
 	void insertImageItem(const QPointF &pos, const QPixmap &pixmap) override;
 	void addListener(ICaptureChangeListener *captureChangeListener) override;
 
 private:
+	enum class DiscardResult
+	{
+		Canceled,
+		Discard,
+		DiscardAll
+	};
+
 	IImageAnnotator *mImageAnnotator;
 	QSharedPointer<ICaptureTabStateHandler> mTabStateHandler;
 	QSharedPointer<INotificationService> mNotificationService;
@@ -105,9 +113,12 @@ private:
 	TabContextMenuAction *mDeleteImageContextMenuAction;
 	TabContextMenuAction *mDuplicateContextMenuAction;
 	TabContextMenuAction *mCloseSavedContextMenuAction;
+	TabContextMenuAction *mCloseAllContextMenuAction;
 	QAction *mContextMenuSeparatorAction;
 
-	bool discardChanges(int index);
+	DiscardResult discardChanges(int index);
+	bool closeTabs();
+	void closeTabsBySaveState(bool isSaved);
 	void removeTab(int currentTabIndex);
 	void saveAt(int index, bool isInstant);
 	void saveAt(int index, bool isInstant, const QSharedPointer<ISavePathProvider> &savePathProvider);

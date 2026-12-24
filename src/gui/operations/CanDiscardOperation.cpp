@@ -31,7 +31,8 @@ CanDiscardOperation::CanDiscardOperation(
 		const QSharedPointer<ISavePathProvider> &savePathProvider,
 		const QSharedPointer<IFileDialogService> &fileDialogService,
 		const QSharedPointer<IConfig> &config,
-		QWidget *parent) :
+		QWidget *parent,
+		int unsavedCount) :
 	mParent(parent),
 	mImage(std::move(image)),
 	mIsUnsaved(isUnsaved),
@@ -43,7 +44,9 @@ CanDiscardOperation::CanDiscardOperation(
 	mRecentImageService(recentImageService),
 	mImageSaver(imageSaver),
 	mSavePathProvider(savePathProvider),
-	mFileDialogService(fileDialogService)
+	mFileDialogService(fileDialogService),
+	mUnsavedCount(unsavedCount),
+	mIsDiscardAllRequested(false)
 {
 
 }
@@ -58,9 +61,15 @@ bool CanDiscardOperation::execute()
 		} else if (saveBeforeDiscardResponse == MessageBoxResponse::Cancel) {
 			return false;
 		}
+		mIsDiscardAllRequested = saveBeforeDiscardResponse == MessageBoxResponse::NoToAll;
 	}
 
 	return true;
+}
+
+bool CanDiscardOperation::isDiscardAllRequested() const
+{
+	return mIsDiscardAllRequested;
 }
 
 bool CanDiscardOperation::saveImage() const
@@ -81,7 +90,10 @@ bool CanDiscardOperation::saveImage() const
 
 MessageBoxResponse CanDiscardOperation::getSaveBeforeDiscard() const
 {
-	auto quote = mFilename.isEmpty() ? QString() : QLatin1String("\"");
-	return mMessageBoxService->yesNoCancel(tr("Warning - ") + QApplication::applicationName(),
-										  tr("The capture %1%2%3 has been modified.\nDo you want to save it?").arg(quote, mFilename, quote));
+	auto question = mFilename.isEmpty() ? tr("Save this capture before closing it?") : tr("Save \"%1\" before closing it?").arg(mFilename);
+	return mMessageBoxService->saveDiscardCancel(
+			tr("Warning - ") + QApplication::applicationName(),
+			question,
+			tr("Unsaved changes are lost when discarded."),
+			mUnsavedCount);
 }

@@ -19,6 +19,8 @@
 
 #include "KImageAnnotatorAdapter.h"
 
+#include <QStackedWidget>
+
 KImageAnnotatorAdapter::KImageAnnotatorAdapter() :
 	mKImageAnnotator(new KImageAnnotator),
 	mAreaSelector(new ImageAreaSelector(mKImageAnnotator)),
@@ -30,6 +32,8 @@ KImageAnnotatorAdapter::KImageAnnotatorAdapter() :
 	connect(mKImageAnnotator, &KImageAnnotator::tabMoved, this, &KImageAnnotatorAdapter::tabMoved);
 	connect(mKImageAnnotator, &KImageAnnotator::tabContextMenuOpened, this, &KImageAnnotatorAdapter::tabContextMenuOpened);
 	connect(mAreaSelector, &ImageAreaSelector::selectionChanged, this, &KImageAnnotatorAdapter::selectionChanged);
+
+	ignoreSizeOfHiddenPages();
 }
 
 KImageAnnotatorAdapter::~KImageAnnotatorAdapter()
@@ -235,4 +239,33 @@ void KImageAnnotatorAdapter::eraseSelection()
 	// kImageAnnotator can't change the pixels of the image, covering them can be undone like any annotation
 	mAreaSelector->insertWithoutShadow([&]() { mKImageAnnotator->insertImageItem(rect.topLeft(), pixmap); });
 	mAreaSelector->clear();
+}
+
+void KImageAnnotatorAdapter::ignoreSizeOfHiddenPages()
+{
+	// The annotator, crop, scale and other tools are pages of one stacked widget, which is by default at
+	// least as large as its largest page. That made the window too wide to be tiled to half of the screen.
+	for (auto pages : mKImageAnnotator->findChildren<QStackedWidget *>()) {
+		if (pages->parentWidget() != mKImageAnnotator) {
+			continue; // For example the pages of the tabs
+		}
+
+		QList<QSizePolicy> policies;
+		for (auto index = 0; index < pages->count(); ++index) {
+			policies.append(pages->widget(index)->sizePolicy());
+		}
+
+		auto update = [pages, policies](int currentIndex) {
+			if (pages->count() != policies.count()) {
+				return; // The pages are removed one by one when the annotator is destroyed
+			}
+
+			for (auto index = 0; index < policies.count(); ++index) {
+				auto ignored = QSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+				pages->widget(index)->setSizePolicy(index == currentIndex ? policies[index] : ignored);
+			}
+		};
+		connect(pages, &QStackedWidget::currentChanged, this, update);
+		update(pages->currentIndex());
+	}
 }

@@ -24,6 +24,7 @@ enum class MessageBoxResponse
 {
 	Yes,
 	No,
+	NoToAll,
 	Cancel
 };
 

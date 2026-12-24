@@ -37,6 +37,7 @@ struct ThemeColors
 	QString border;
 	QString menu;
 	QString title;
+	QString danger;
 	QString iconFolder;
 };
 
@@ -55,6 +56,7 @@ ThemeColors colorsFor(bool dark)
 	colors.border = dark ? QLatin1String("#4a4a4a") : QLatin1String("#c8c8c8");
 	colors.menu = dark ? QLatin1String("#2f2f2f") : QLatin1String("#ffffff");
 	colors.title = dark ? QLatin1String("#6acad8") : QLatin1String("#00496d");
+	colors.danger = dark ? QLatin1String("#ff8a80") : QLatin1String("#b3261e");
 	colors.iconFolder = dark ? QLatin1String(":/icons/controls/light") : QLatin1String(":/icons/controls/dark");
 	return colors;
 }
@@ -92,6 +94,14 @@ QToolButton::menu-arrow { image: url(@icons/arrowDown.svg); width: 12px; height:
 
 QPushButton#primaryButton, QToolButton#primaryButton { background: @accent; color: #000000; border: 1px solid @accent; }
 QPushButton#primaryButton:hover, QToolButton#primaryButton:hover { background: @accentHover; border-color: @accentHover; }
+QPushButton#dangerButton { color: @danger; border: 1px solid @danger; }
+QPushButton#dangerButton:hover { background: @danger; color: @base; }
+
+QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; button-layout: 3; }
+QMessageBox QPushButton { padding: 5px 14px; }
+QMessageBox QLabel#qt_msgbox_label, QMessageBox QLabel#qt_msgbox_informativelabel { qproperty-indent: 0; qproperty-alignment: AlignLeft; padding-left: 8px; }
+QMessageBox QLabel#qt_msgbox_label { font-weight: bold; padding-top: 4px; }
+
 QToolButton#primaryButton { padding: 2px 24px 2px 6px; }
 QToolButton#primaryButton::menu-button { width: 18px; }
 QToolButton#primaryButton::menu-arrow { image: url(:/icons/controls/dark/arrowDown.svg); }
@@ -228,6 +238,7 @@ QString PopTheme::styleSheet(bool dark)
 	styleSheet.replace(QLatin1String("@border"), colors.border);
 	styleSheet.replace(QLatin1String("@menu"), colors.menu);
 	styleSheet.replace(QLatin1String("@title"), colors.title);
+	styleSheet.replace(QLatin1String("@danger"), colors.danger);
 	styleSheet.replace(QLatin1String("@icons"), colors.iconFolder);
 	return styleSheet;
 }
@@ -235,4 +246,9 @@ QString PopTheme::styleSheet(bool dark)
 QString PopTheme::primaryButtonName()
 {
 	return QLatin1String("primaryButton");
+}
+
+QString PopTheme::dangerButtonName()
+{
+	return QLatin1String("dangerButton");
 }

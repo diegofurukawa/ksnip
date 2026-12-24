@@ -133,6 +133,8 @@ private:
 	QAction *mRepeatLastCaptureAction;
 	QAction *mDuplicateTabAction;
 	QAction *mCloseSavedTabsAction;
+	QAction *mCloseAllTabsAction;
+	QSize mTiledSize;
 	MainToolBar *mToolBar;
 	QLayout *mMainLayout;
 	ActionsMenu *mActionsMenu;
@@ -185,6 +187,7 @@ private slots:
     void showScaleDialog();
     void showRotateDialog();
 	void setPosition();
+	void rememberTiledSize();
 	void handleGuiStartup();
 	void saveClicked();
 	void saveAsClicked();

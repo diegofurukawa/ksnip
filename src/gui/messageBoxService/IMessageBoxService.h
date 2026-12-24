@@ -30,7 +30,9 @@ public:
 	explicit IMessageBoxService() = default;
 	virtual ~IMessageBoxService() = default;
 	virtual bool yesNo(const QString &title, const QString &question) = 0;
-	virtual MessageBoxResponse yesNoCancel(const QString &title, const QString &question) = 0;
+	// Yes stands for save and No for discard. NoToAll is only offered when more than one capture is unsaved.
+	virtual MessageBoxResponse saveDiscardCancel(const QString &title, const QString &question, const QString &info, int unsavedCount) = 0;
+	virtual MessageBoxResponse saveAllDiscardAllCancel(const QString &title, const QString &question, const QString &info, int unsavedCount) = 0;
 	virtual void ok(const QString &title, const QString &info) = 0;
 	virtual bool okCancel(const QString &title, const QString &info) = 0;
 };

@@ -20,6 +20,7 @@
 #ifndef KSNIP_MESSAGEBOXSERVICE_H
 #define KSNIP_MESSAGEBOXSERVICE_H
 
+#include <QCoreApplication>
 #include <QMessageBox>
 
 #include "IMessageBoxService.h"
@@ -27,16 +28,22 @@
 
 class MessageBoxService : public IMessageBoxService
 {
+	Q_DECLARE_TR_FUNCTIONS(MessageBoxService)
 public:
 	explicit MessageBoxService() = default;
 	~MessageBoxService() override = default;
 	bool yesNo(const QString &title, const QString &question) override;
-    MessageBoxResponse yesNoCancel(const QString &title, const QString &question) override;
-    void ok(const QString &title, const QString &info) override;
+	MessageBoxResponse saveDiscardCancel(const QString &title, const QString &question, const QString &info, int unsavedCount) override;
+	MessageBoxResponse saveAllDiscardAllCancel(const QString &title, const QString &question, const QString &info, int unsavedCount) override;
+	void ok(const QString &title, const QString &info) override;
 	bool okCancel(const QString &title, const QString &info) override;
 
 private:
-	static MessageBoxResponse mapReplyToMessageBoxResponse(int reply);
+	static QWidget *parentWindow();
+	static void setup(QMessageBox &messageBox, QMessageBox::Icon icon, const QString &title, const QString &text);
+	static void setStyleName(QAbstractButton *button, const QString &name);
+	static int ask(QMessageBox::Icon icon, const QString &title, const QString &text, QMessageBox::StandardButtons buttons);
+	static MessageBoxResponse askToSave(const QString &title, const QString &question, const QString &info, const QString &saveText, const QString &discardText, const QString &discardAllText);
 };
 
 #endif //KSNIP_MESSAGEBOXSERVICE_H

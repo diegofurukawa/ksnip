@@ -387,10 +387,16 @@ Clássico usa a aparência anterior com o Estilo da Aplicação escolhido.
         <translation>Aviso - </translation>
     </message>
     <message>
-        <source>The capture %1%2%3 has been modified.
-Do you want to save it?</source>
-        <translation>A captura %1%2%3 foi modificada.
-Deseja salvá-la?</translation>
+        <source>Save &quot;%1&quot; before closing it?</source>
+        <translation>Salvar &quot;%1&quot; antes de fechar?</translation>
+    </message>
+    <message>
+        <source>Save this capture before closing it?</source>
+        <translation>Salvar esta captura antes de fechar?</translation>
+    </message>
+    <message>
+        <source>Unsaved changes are lost when discarded.</source>
+        <translation>As alterações não salvas são perdidas ao descartar.</translation>
     </message>
 </context>
 <context>
@@ -1212,6 +1218,10 @@ e captura de tela.</translation>
         <translation>Fechar abas salvas</translation>
     </message>
     <message>
+        <source>Close All Tabs</source>
+        <translation>Fechar todas as abas</translation>
+    </message>
+    <message>
         <source>Global HotKeys not available</source>
         <translation>Atalhos globais indisponíveis</translation>
     </message>
@@ -1287,10 +1297,39 @@ e captura de tela.</translation>
         <translation>Aviso - </translation>
     </message>
     <message>
-        <source>%1 captures have not been saved.
-Do you want to save all of them?</source>
-        <translation>%1 capturas não foram salvas.
-Deseja salvar todas?</translation>
+        <source>Save %1 captures before closing them?</source>
+        <translation>Salvar %1 capturas antes de fechar?</translation>
+    </message>
+    <message>
+        <source>Unsaved changes are lost when discarded.</source>
+        <translation>As alterações não salvas são perdidas ao descartar.</translation>
+    </message>
+    <message>
+        <source>Close All Tabs</source>
+        <translation>Fechar todas as abas</translation>
+    </message>
+</context>
+<context>
+    <name>MessageBoxService</name>
+    <message>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>Save All</source>
+        <translation>Salvar todas</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Descartar</translation>
+    </message>
+    <message>
+        <source>Discard All (%1)</source>
+        <translation>Descartar todas (%1)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
     </message>
 </context>
 <context>
